@@ -1,0 +1,140 @@
+{
+  "track": "track_c_gate",
+  "model": "answerdotai/ModernBERT-base",
+  "train_samples": 32000,
+  "val_samples": 1919,
+  "val_metrics_at_0.5": {
+    "eval_loss": 0.3201,
+    "eval_accuracy": 0.8692,
+    "eval_precision": 0.8936,
+    "eval_recall": 0.8913,
+    "eval_f05": 0.8931,
+    "eval_clean_fpr_at_0.5": 0.1651,
+    "eval_runtime": 1.749,
+    "eval_samples_per_second": 1097.179,
+    "eval_steps_per_second": 8.576,
+    "epoch": 3.0
+  },
+  "conformal_calibration": {
+    "n_cal": 2000,
+    "alpha": 0.04,
+    "track_b_raw_cal_fpr": 0.092,
+    "tau_conformal_e2e": 0.554954,
+    "tau_conformal_gate_only": 0.807158,
+    "e2e_cal_fpr_at_tau_e2e": 0.0395,
+    "e2e_cal_fpr_at_0.50": 0.0435,
+    "e2e_cal_fpr_at_tau_gate_only": 0.023,
+    "cal_routed_to_slm_at_tau_e2e": 0.091,
+    "cal_routed_to_slm_at_0.50": 0.116,
+    "cal_routed_to_slm_at_tau_gate_only": 0.0395
+  },
+  "threshold_sweep": [
+    {
+      "tau": 0.1,
+      "val_precision": 0.6608,
+      "val_recall": 0.994,
+      "val_f05": 0.7083,
+      "val_clean_fpr": 0.7936,
+      "cal_clean_routed_rate": 0.665,
+      "cal_e2e_fpr": 0.086
+    },
+    {
+      "tau": 0.2,
+      "val_precision": 0.7342,
+      "val_recall": 0.9743,
+      "val_f05": 0.7723,
+      "val_clean_fpr": 0.5486,
+      "cal_clean_routed_rate": 0.3845,
+      "cal_e2e_fpr": 0.0735
+    },
+    {
+      "tau": 0.3,
+      "val_precision": 0.7947,
+      "val_recall": 0.9512,
+      "val_f05": 0.8217,
+      "val_clean_fpr": 0.3822,
+      "cal_clean_routed_rate": 0.2505,
+      "cal_e2e_fpr": 0.0615
+    },
+    {
+      "tau": 0.4,
+      "val_precision": 0.8521,
+      "val_recall": 0.9221,
+      "val_f05": 0.8652,
+      "val_clean_fpr": 0.249,
+      "cal_clean_routed_rate": 0.1725,
+      "cal_e2e_fpr": 0.054
+    },
+    {
+      "tau": 0.5,
+      "val_precision": 0.8934,
+      "val_recall": 0.8896,
+      "val_f05": 0.8926,
+      "val_clean_fpr": 0.1651,
+      "cal_clean_routed_rate": 0.116,
+      "cal_e2e_fpr": 0.0435
+    },
+    {
+      "tau": 0.6,
+      "val_precision": 0.918,
+      "val_recall": 0.8433,
+      "val_f05": 0.902,
+      "val_clean_fpr": 0.1172,
+      "cal_clean_routed_rate": 0.074,
+      "cal_e2e_fpr": 0.035
+    },
+    {
+      "tau": 0.7,
+      "val_precision": 0.9415,
+      "val_recall": 0.786,
+      "val_f05": 0.9057,
+      "val_clean_fpr": 0.0759,
+      "cal_clean_routed_rate": 0.057,
+      "cal_e2e_fpr": 0.029
+    },
+    {
+      "tau": 0.8,
+      "val_precision": 0.9588,
+      "val_recall": 0.7372,
+      "val_f05": 0.9044,
+      "val_clean_fpr": 0.0493,
+      "cal_clean_routed_rate": 0.0405,
+      "cal_e2e_fpr": 0.0235
+    },
+    {
+      "tau": 0.85,
+      "val_precision": 0.9682,
+      "val_recall": 0.7029,
+      "val_f05": 0.9002,
+      "val_clean_fpr": 0.036,
+      "cal_clean_routed_rate": 0.031,
+      "cal_e2e_fpr": 0.019
+    },
+    {
+      "tau": 0.9,
+      "val_precision": 0.9769,
+      "val_recall": 0.6507,
+      "val_f05": 0.8879,
+      "val_clean_fpr": 0.024,
+      "cal_clean_routed_rate": 0.023,
+      "cal_e2e_fpr": 0.0145
+    },
+    {
+      "tau": 0.95,
+      "val_precision": 0.9873,
+      "val_recall": 0.5334,
+      "val_f05": 0.8437,
+      "val_clean_fpr": 0.0107,
+      "cal_clean_routed_rate": 0.01,
+      "cal_e2e_fpr": 0.007
+    }
+  ],
+  "gpu_latency_batch1_ms": {
+    "n_requests": 500,
+    "mean_ms": 19.481,
+    "p50_ms": 19.426,
+    "p95_ms": 20.104,
+    "p99_ms": 20.619
+  },
+  "elapsed_sec": 256.2
+}

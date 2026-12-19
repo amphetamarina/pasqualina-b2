@@ -1,0 +1,57 @@
+{
+  "n_train": 10641,
+  "n_val": 800,
+  "train_clean_count": 4997,
+  "train_clean_share": 0.4696,
+  "train_neg_types": {
+    "onpolicy_false_positive": 2247,
+    "onpolicy_overedit": 1844,
+    "offpolicy_clean_verbose": 2750,
+    "offpolicy_dirty_calque": 2000,
+    "onpolicy_wrong_edit": 800,
+    "offpolicy_dirty_gec": 1000
+  },
+  "train_sources": {
+    "onpolicy_clean_fce_train": 612,
+    "onpolicy_dirty_wi_train_A": 620,
+    "identity_dolly_15k": 941,
+    "backward_rule_dolly_15k": 239,
+    "onpolicy_clean_wi_train_C": 438,
+    "onpolicy_clean_wi_train_A": 112,
+    "backward_rule_wikitext_103": 85,
+    "onpolicy_dirty_fce_train": 1077,
+    "forward_teacher": 1038,
+    "identity_wikitext_103": 711,
+    "onpolicy_dirty_wi_train_B": 606,
+    "onpolicy_clean_native_fineweb_edu": 257,
+    "wi_train_C": 395,
+    "fce_train": 699,
+    "onpolicy_clean_native_dolly_15k": 430,
+    "wi_train_A": 237,
+    "identity_fineweb_edu": 397,
+    "backward_llm_dolly_15k": 278,
+    "wi_train_B": 370,
+    "backward_llm_fineweb_edu": 100,
+    "onpolicy_dirty_wi_train_C": 341,
+    "onpolicy_clean_wi_train_B": 279,
+    "backward_llm_wikitext_103": 196,
+    "onpolicy_clean_native_wikitext_103": 119,
+    "backward_rule_fineweb_edu": 64
+  },
+  "mined_raw_counts": {
+    "clean_fps_total": 2551,
+    "clean_fps_by_source": {
+      "onpolicy_clean_wi_train_A": 127,
+      "onpolicy_clean_wi_train_C": 503,
+      "onpolicy_clean_wi_train_B": 302,
+      "onpolicy_clean_fce_train": 715,
+      "onpolicy_clean_native_dolly_15k": 480,
+      "onpolicy_clean_native_fineweb_edu": 300,
+      "onpolicy_clean_native_wikitext_103": 124
+    },
+    "dirty_overedits": 1844,
+    "dirty_wrongedits": 6917
+  },
+  "zero_eval_leakage_verified": true,
+  "elapsed_sec": 793.4
+}

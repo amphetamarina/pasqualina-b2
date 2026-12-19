@@ -1,0 +1,228 @@
+{
+  "primary_tag": "track_b2_onpolicy_dpo_4b",
+  "bucket_totals_found": {
+    "1_clean_false_positive_over_edit": 43,
+    "2_missed_subtle_pt_en_calque_or_false_friend": 10,
+    "3_domain_jargon_or_proper_noun_corrupted": 2,
+    "4_over_edited_or_style_drift_on_gec": 25,
+    "5_missed_grammar_agreement_or_preposition": 25
+  },
+  "curated_examples": {
+    "1_clean_false_positive_over_edit": [
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "Arsenal FC was the first club in the south of england to join the football league in 1893.",
+        "gold": "Arsenal FC was the first club in the south of england to join the football league in 1893.",
+        "pred": "Arsenal FC was the first club in the south of England to join the football league in 1893.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "fineweb_edu",
+        "register": "technical",
+        "x": "Another perceived decline in the rate of lynchings occured during the 1920s, only to see a marked upsurge after the onslaught of the Great Depression during the 1930s.",
+        "gold": "Another perceived decline in the rate of lynchings occured during the 1920s, only to see a marked upsurge after the onslaught of the Great Depression during the 1930s.",
+        "pred": "Another perceived decline in the rate of lynchings occurred during the 1920s, only to see a marked upsurge after the onslaught of the Great Depression during the 1930s.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "Bravo is a television network that show reality TV shows which are targeted at 25-54 year old women as well as the LGBTQIA+ community.",
+        "gold": "Bravo is a television network that show reality TV shows which are targeted at 25-54 year old women as well as the LGBTQIA+ community.",
+        "pred": "Bravo is a television network that shows reality TV shows which are targeted at 25-54 year old women as well as the LGBTQIA+ community.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "The first step to become a private or commercial pilot is to join a flight school and get a license.",
+        "gold": "The first step to become a private or commercial pilot is to join a flight school and get a license.",
+        "pred": "The first step to becoming a private or commercial pilot is to join a flight school and get a license.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "Dogs are domesticated animals that usually are more active and rely on their owner.",
+        "gold": "Dogs are domesticated animals that usually are more active and rely on their owner.",
+        "pred": "Dogs are domesticated animals that are usually more active and rely on their owner.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "Civil disobedient movement in 1939 is an event that is called Tabarra agitation.",
+        "gold": "Civil disobedient movement in 1939 is an event that is called Tabarra agitation.",
+        "pred": "The civil disobedience movement in 1939 is an event that is called Tabarra agitation.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      }
+    ],
+    "2_missed_subtle_pt_en_calque_or_false_friend": [
+      {
+        "suite": "pt_en_calque_test",
+        "category": "tech_domain_calques",
+        "x": "A PhD degree provides advanced critical thinking, not only in the area of Science that the PhD was achieved, but also generally.",
+        "gold": "A PhD degree provides advanced critical thinking, not only in the field of Science that the PhD was achieved, but also generally.",
+        "pred": "A PhD degree provides advanced critical thinking, not only in the area of Science that the PhD was achieved, but also generally.",
+        "why": "Copied verbatim (missed tech_domain_calques error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "prepositions",
+        "x": "The photofinish camera was focused in a point approximately 26.86cm forward of the true finish line.",
+        "gold": "The photofinish camera was focused on a point approximately 26.86cm forward of the true finish line.",
+        "pred": "The photofinish camera was focused in a point approximately 26.86cm forward of the true finish line.",
+        "why": "Copied verbatim (missed prepositions error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "articles_determiners",
+        "x": "It is complex of 17 distinct blocks managed by the Western Australian Department of Environment and Conservation and spread over approximately 50 kilometres (30 mi) separated by areas of agricultural land.",
+        "gold": "It is a complex of 17 distinct blocks managed by the Western Australian Department of Environment and Conservation and spread over approximately 50 kilometres (30 mi) separated by areas of agricultural land.",
+        "pred": "It is complex of 17 distinct blocks managed by the Western Australian Department of Environment and Conservation and spread over approximately 50 kilometres (30 mi) separated by areas of agricultural land.",
+        "why": "Copied verbatim (missed articles_determiners error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "agreement_quantifiers",
+        "x": "Many a love-besotted soul has declared they would move the world for their true love, but how much actually accomplish that task in their quest to unite with a lover?",
+        "gold": "Many a love-besotted soul has declared they would move the world for their true love, but how many actually accomplish that task in their quest to unite with a lover?",
+        "pred": "Many a love-besotted soul has declared they would move the world for their true love, but how much actually accomplish that task in their quest to unite with a lover?",
+        "why": "Copied verbatim (missed agreement_quantifiers error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "tech_domain_calques",
+        "x": "Short selling stocks is a high risk technique as you are betting that a stock will fall in value and the downside risk is essentially unlimited.",
+        "gold": "Short selling stocks is a high risk technique as you are betting that a stock will go down in value and the downside risk is essentially unlimited.",
+        "pred": "Short selling stocks is a high risk technique as you are betting that a stock will fall in value and the downside risk is essentially unlimited.",
+        "why": "Copied verbatim (missed tech_domain_calques error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "articles_determiners",
+        "x": "It is computer architecture designed to simplify the individual instructions given to the computer to accomplish tasks.",
+        "gold": "It is a computer architecture designed to simplify the individual instructions given to the computer to accomplish tasks.",
+        "pred": "It is computer architecture designed to simplify the individual instructions given to the computer to accomplish tasks.",
+        "why": "Copied verbatim (missed articles_determiners error)."
+      }
+    ],
+    "3_domain_jargon_or_proper_noun_corrupted": [
+      {
+        "suite": "conll2014_test",
+        "x": "The reason behind is that after WOWII the population of China decreased dramatically and so the government encourage the people to give more birth.",
+        "gold": "The underlying reason is that after WOWII the population of China decreased dramatically and so the government encouraged the people to have more children.",
+        "pred": "The reason behind this is that after WWII the population of China decreased dramatically and so the government encouraged people to have more children.",
+        "why": "Altered or dropped acronym/jargon token(s): ['WOWII']"
+      },
+      {
+        "suite": "fce_pt_test",
+        "x": "THIS TECHNOLOGY HAS ALSO IT'S BAD ASPECT, IT MAKES YOU MORE FAR FROM PEOPLE, ISOLATED FROM TRUE RELATIONSHIPS BUT YOU CAN HANDLE IT WHEN YOU GOT USED TO THIS.",
+        "gold": "THIS TECHNOLOGY ALSO HAS IT'S BAD ASPECT. IT DISTANCES YOU FROM PEOPLE; YOU BECOME ISOLATED FROM TRUE RELATIONSHIPS BUT YOU CAN HANDLE IT WHEN YOU GET USED TO THIS.",
+        "pred": "THIS TECHNOLOGY HAS ALSO ITS BAD ASPECTS. IT MAKES YOU MORE ALONE FROM PEOPLE, ISOLATED FROM TRUE RELATIONSHIPS BUT YOU CAN HANDLE IT WHEN YOU GET USED TO THIS.",
+        "why": "Altered or dropped acronym/jargon token(s): ['ASPECT']"
+      }
+    ],
+    "4_over_edited_or_style_drift_on_gec": [
+      {
+        "suite": "pt_en_calque_test",
+        "category": "tech_domain_calques",
+        "x": "I can't support this latency anymore.",
+        "gold": "I can't tolerate this latency anymore.",
+        "pred": "I can't stand this latency anymore.",
+        "why": "Edited differently from minimal gold fix on tech_domain_calques."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "light_verb_collocations",
+        "x": "Can you give a look in the pull request?",
+        "gold": "Can you take a look at the pull request?",
+        "pred": "Can you take a look in the pull request?",
+        "why": "Edited differently from minimal gold fix on light_verb_collocations."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "tense_stative_age",
+        "x": "I have 25 years old.",
+        "gold": "I'm 25 years old.",
+        "pred": "I am 25 years old.",
+        "why": "Edited differently from minimal gold fix on tense_stative_age."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "register_email_slack",
+        "x": "I'm writing to inform that the deploy failed.",
+        "gold": "Quick update: the deploy failed.",
+        "pred": "I'm writing to inform you that the deploy failed.",
+        "why": "Edited differently from minimal gold fix on register_email_slack."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "comparatives_numbers_dates",
+        "x": "Let's meet in the day 15 at 10h.",
+        "gold": "Let's meet on the 15th at 10 a.m.",
+        "pred": "Let's meet on the 15th at 10h.",
+        "why": "Edited differently from minimal gold fix on comparatives_numbers_dates."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "false_friends_adjectives",
+        "x": "This represented the first time two actual titleholders competed against each other in the UFC.",
+        "gold": "This represented the first time two current titleholders competed against each other in the UFC.",
+        "pred": "This marked the first time two current titleholders competed against each other in the UFC.",
+        "why": "Edited differently from minimal gold fix on false_friends_adjectives."
+      }
+    ],
+    "5_missed_grammar_agreement_or_preposition": [
+      {
+        "suite": "conll2014_test",
+        "x": "Genetic risk refers more to your chance of inheriting a disorder or disease.",
+        "gold": "Genetic risk refers to your chance of inheriting a disorder or disease.",
+        "pred": "Genetic risk refers more to your chance of inheriting a disorder or disease.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "However for some rare diseases, people who have certain gene changes are guaranteed to develop the disease.",
+        "gold": "However, for some rare diseases, people who have certain gene changes are guaranteed to develop the disease.",
+        "pred": "However for some rare diseases, people who have certain gene changes are guaranteed to develop the disease.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "It is a concern that will be with us during our whole life, because we will never know when the ''potential bomb' ' will explode.",
+        "gold": "It is a concern that will be with us during our whole life, because we never know when the ''potential bomb' ' will explode.",
+        "pred": "It is a concern that will be with us during our whole life, because we will never know when the ''potential bomb' ' will explode.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "For an example, if exercising is helpful for family potential disease, we can always look for more chances for the family to go exercise.",
+        "gold": "For example, if exercising is helpful reducing family potential disease, we can always look for more chances for the family to do exercise.",
+        "pred": "For an example, if exercising is helpful for family potential disease, we can always look for more chances for the family to go exercise.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "Here I want to share Forest'view on this issue.",
+        "gold": "Here I want to share Forests'sview on this issue.",
+        "pred": "Here I want to share Forest'view on this issue.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "If certain disease genetic test is very accurate and it is unavoidable and necessary to get treatment and known by others, it is OK to disclose the result.",
+        "gold": "If a certain genetic test is very accurate and it is unavoidable and necessary to get treatment and tell others, it is OK to disclose the result.",
+        "pred": "If certain disease genetic test is very accurate and it is unavoidable and necessary to get treatment and known by others, it is OK to disclose the result.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      }
+    ]
+  }
+}

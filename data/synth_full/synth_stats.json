@@ -1,0 +1,9 @@
+{
+  "model": "RedHatAI/Qwen3-30B-A3B-Instruct-2507-quantized.w4a16",
+  "total_sec": 1616.3,
+  "raw_forward_calques": 4966,
+  "raw_backward_rule": 1695,
+  "raw_backward_llm": 2398,
+  "raw_identity": 7500,
+  "raw_gec_triplets": 9500
+}

@@ -1,0 +1,55 @@
+project:
+  name: pasqualina
+  repo: amphetamarina/pasquialina-new
+  data_track: research-only (W&I+LOCNESS + FCE + synthetic PT-EN calques + clean AmE)
+  api_budget_usd: 0
+  compute: Google Colab H100 (connected CLI)
+
+models:
+  primary_slm: Qwen/Qwen3-4B-Instruct-2507
+  comparator_slm: Qwen/Qwen3-8B
+  gate_classifier: answerdotai/ModernBERT-base
+  teacher_candidates:
+    - Qwen/Qwen3-30B-A3B-Instruct-2507-FP8
+    - Qwen/Qwen3.8-27B-FP8
+    - openai/gpt-oss-120b
+  embedding_filter: BAAI/bge-small-en-v1.5
+  nli_filter: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+
+filtering:
+  bge_cosine_floor: 0.85
+  nli_contra_accept: 0.10
+  nli_contra_reject: 0.50
+  char_lev_max_long: 0.35
+  char_lev_max_short: 0.50
+  short_token_cutoff: 10
+  rejected_min_lev_delta: 0.15
+  rejected_max_nli_contra: 0.50
+  minhash_jaccard: 0.80
+  decontam_ngram: 13
+
+training:
+  seed: 42
+  identity_share_target: 0.25
+  track_a:
+    lora_r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+    lr: 1.0e-4
+    epochs: 2
+    effective_batch_size: 32
+    max_length: 512
+  track_b:
+    loss_type: [sigmoid, sft]
+    loss_weights: [1.0, 1.0]
+    beta: 0.1
+    lr: 5.0e-7
+    epochs: 1
+    effective_batch_size: 32
+    max_length: 512
+  track_c:
+    model: answerdotai/ModernBERT-base
+    lr: 3.0e-5
+    epochs: 3
+    conformal_alpha: 0.04

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pasqualina"
+version = "0.1.0"
+description = "Minimal-Edit American English Style & GEC SLM Research Harness"
+requires-python = ">=3.11"
+dependencies = [
+    "errant==3.0.2",
+    "spacy==3.8.21",
+    "rapidfuzz==4.0.1",
+    "datasketch>=1.6.5",
+    "datasets>=3.0.0",
+    "huggingface_hub>=0.26.0",
+    "scipy>=1.14.0",
+    "matplotlib>=3.9.0",
+    "pandas>=2.2.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.66.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

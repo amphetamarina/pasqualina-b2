@@ -1,0 +1,39 @@
+{
+  "tag": "track_c_gated_b2_fast_4b",
+  "base_track_b": "track_b2_onpolicy_dpo_4b",
+  "tau": 0.5,
+  "gate_latency_ms": {
+    "n_requests": 500,
+    "mean_ms": 19.481,
+    "p50_ms": 19.426,
+    "p95_ms": 20.104,
+    "p99_ms": 20.619
+  },
+  "routing_stats": {
+    "conll2014_test": {
+      "n": 1312,
+      "routed_to_slm": 1029,
+      "routed_rate": 0.7843
+    },
+    "wi_dev": {
+      "n": 4384,
+      "routed_to_slm": 2822,
+      "routed_rate": 0.6437
+    },
+    "fce_pt_test": {
+      "n": 358,
+      "routed_to_slm": 252,
+      "routed_rate": 0.7039
+    },
+    "pt_en_calque_test": {
+      "n": 190,
+      "routed_to_slm": 173,
+      "routed_rate": 0.9105
+    },
+    "clean_ame_fpr_test": {
+      "n": 1200,
+      "routed_to_slm": 115,
+      "routed_rate": 0.0958
+    }
+  }
+}
