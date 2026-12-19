@@ -12,7 +12,7 @@ import sys
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-MODEL_ID = "marinarosa/pasqualina-b2-4b"
+MODEL_ID = "marinarosa/pasqualina-b2-230m"  # Reference 4B model: "marinarosa/pasqualina-b2-4b"
 SYSTEM_PROMPT = (
     "Edit the text for natural American English grammar and idiom using the fewest "
     "possible changes. If no changes are needed, output the text verbatim."

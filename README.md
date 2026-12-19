@@ -1,12 +1,11 @@
-# Pasqualina: a small model for careful English editing
+# Pasqualina: a tiny model for careful English editing
 
 Pasqualina edits non-native English into natural American English. It tries to change only the words that need correction. If the input is already natural English, it should return the same text.
 
-This repository contains the training code, evaluation code, measured results, and examples of failures. The best model is Track B2, a 4 billion parameter model based on Qwen3-4B-Instruct-2507.
+The **main model** is **`pasqualina-b2-230m`**, a **230 million parameter** model based on [`LiquidAI/LFM2.5-230M`](https://huggingface.co/LiquidAI/LFM2.5-230M) (`Lfm2ForCausalLM`, hybrid double-gated short-convolution + GQA blocks). It is **17× smaller**, **10.4× faster** at single-request median latency, and **6.8× cheaper** to serve on an NVIDIA L4 than the previous 4B model—while hitting **89.34 F0.5** on Portuguese-to-English calques and **4.83%** clean false positive rate.
 
-**Download the merged model:** [marinarosa/pasqualina-b2-4b on Hugging Face](https://huggingface.co/marinarosa/pasqualina-b2-4b)
-
-The Hugging Face repository contains the complete merged weights. You do not need to download or merge adapters yourself.
+- **Main model (230M, ~439 MB BF16):** `marinarosa/pasqualina-b2-230m` *(weights prepared; Hugging Face upload pending login)*
+- **Higher-capacity reference (4B, ~8 GB BF16):** [marinarosa/pasqualina-b2-4b on Hugging Face](https://huggingface.co/marinarosa/pasqualina-b2-4b)
 
 ## What the model does
 
@@ -15,40 +14,36 @@ The model has two goals:
 1. Fix grammar, word choice, and Brazilian Portuguese influence with the smallest useful edit.
 2. Leave natural English unchanged instead of rewriting it.
 
-For example:
-
 | Input | Desired output | Why |
 |---|---|---|
 | `Can you make a question about the deploy?` | `Can you ask a question about the deploy?` | `Make a question` is a Portuguese-influenced phrase. `Ask a question` is natural English. |
 | `The deployment completed successfully.` | `The deployment completed successfully.` | The sentence is already natural. The model should copy it. |
 | `I depend of the cache for this test.` | `I depend on the cache for this test.` | Only the preposition changes. The technical meaning stays the same. |
 
-These examples explain the intended behavior. They are not a guarantee for every input. The model can miss errors or make an unwanted edit, so review its output before using it in important text.
+The model can still miss errors or make unwanted edits, so review its output before using it in important text.
 
 ## Run the model
 
-A GPU with at least 16 GB of memory is recommended for BF16 inference. The full model has about 8 GB of BF16 weights. CPU inference works but is slow and needs more system memory.
+Because `pasqualina-b2-230m` is only **439 MB in BF16**, it runs comfortably on a small GPU or CPU. For `LiquidAI/LFM2.5-230M` architecture support, use **`transformers >= 5.0`**.
 
 ```bash
-pip install torch transformers
+pip install torch "transformers>=5.0"
 python examples/inference.py
 python examples/inference.py "I depend of the cache for this test."
 ```
 
-The example uses the same system prompt as training and deterministic decoding. Deterministic decoding means that the same input and software produce the same output. It makes evaluation and debugging easier.
-
-To use the model in Python:
+In Python:
 
 ```python
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "marinarosa/pasqualina-b2-4b"
+model_id = "marinarosa/pasqualina-b2-230m"
 tokenizer = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
     model_id,
-    dtype=torch.bfloat16,
-    device_map="auto",
+    dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
+    device_map="auto" if torch.cuda.is_available() else "cpu",
 )
 
 messages = [
@@ -70,111 +65,73 @@ print(tokenizer.decode(answer, skip_special_tokens=True))
 
 ## Main results
 
-The table compares the original models without task-specific training, the supervised model, and two preference-trained versions. Higher F0.5 scores are better. Lower false positive rates are better.
+Higher F0.5 is better. Lower false positive rates and latency are better. All scores below use the same frozen **American English-compatible** evaluation slices and **NVIDIA L4** hardware (`vLLM 0.35.0`).
 
-| Model | CoNLL-14 F0.5 | Portuguese calque F0.5 | Clean text changed | Typical single-request latency |
-|---|---:|---:|---:|---:|
-| Qwen3-4B, no fine-tuning | 26.70 | 37.34 | 65.00% | 834 ms |
-| Qwen3-14B-FP8, no fine-tuning | 43.54 | 53.69 | 50.75% | 1,544 ms |
-| Track A: supervised fine-tuning | 55.49 | 89.20 | 6.58% | 870 ms |
-| Track B1: offline preference training | 55.24 | 88.93 | 8.08% | 869 ms |
-| **Track B2: on-policy preference training** | **57.83** | **91.78** | **3.58%** | **870 ms** |
+| Model | Params | CoNLL-14 F0.5 (P / R) | W&I F0.5 | FCE PT-L1 F0.5 | PT-EN calque F0.5 | Clean FPR | LOCNESS 0-edit FPR | P50 / P95 (L4) | Batched tok/s | Est. $/1M tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Zero-shot LFM2.5-230M | 230M | 29.54 (43.9 / 12.8) | 20.15 | 20.31 | 36.59 | 6.67% | 19.58% | 79.1 / 132.4 ms | 40,801 | $0.0053 |
+| Track A: 230M SFT (`lr=5e-5`) | 230M | 51.17 (59.2 / 33.2) | 42.30 | 48.46 | 86.03 | 6.50% | 16.84% | 83.5 / 136.6 ms | 31,601 | $0.0069 |
+| **Track B2: 230M on-policy DPO+SFT (main)** | **230M** | **52.36 (64.1 / 30.2)** | **42.48** | **48.71** | **89.34** | **4.83%** | **13.26%** | **83.3 / 136.7 ms** | **30,568** | **$0.0071** |
+| Track B2: 230M ultra-safe (`base 2e-5`) | 230M | 47.52 (65.8 / 22.5) | 39.76 | 48.64 | 87.73 | 3.17% | 7.58% | 81.5 / 135.0 ms | 31,300 | $0.0070 |
+| Track A: 4B SFT (reference) | 4B | 55.49 (58.0 / 47.3) | 51.50 | 55.51 | 89.20 | 6.58% | 20.42% | 870.5 / 1,502.6 ms | 4,466 | $0.0489 |
+| Track B2: 4B on-policy DPO+SFT (reference) | 4B | 57.83 (63.6 / 42.5) | 51.71 | 57.24 | 91.78 | 3.58% | 14.11% | 869.5 / 1,502.9 ms | 4,520 | $0.0483 |
 
-All measurements used an NVIDIA L4 GPU. Latency is the median for one request, not a throughput measurement. The model reached 4,520 input and output tokens per second with batched requests on the L4. The report gives the full latency and cost method.
+Key comparisons for the main 230M model (`b2_230m_w05_lr2e6`):
+- **PT-EN calques:** **89.34 F0.5** (95% CI `[85.53, 93.21]`) — beats `track_a_sft_4b` (`89.20`) and overlaps 4B B2's CI (`[87.67, 95.24]`). Mean token edit distance is **1.42** vs. **1.36** gold.
+- **Precision & restraint:** Higher CoNLL-14 precision (**64.1%** vs. 63.6%), lower LOCNESS zero-edit FPR (**13.26%** vs. 14.11%), lower W&I zero-edit FPR (**11.12%** vs. 11.71%), and lower CoNLL-14 NLI contradiction >0.5 (**0.53%** vs. 0.61%) than 4B B2.
+- **Speed & cost:** **10.4× faster P50**, **11.0× faster P95**, **6.8× higher batched throughput**, and **6.8× cheaper** ($0.0071 vs. $0.0483 per 1M tokens at $0.55/hr L4, 70% duty cycle).
+- **Trade-off vs. 4B:** Lower recall on complex multi-error learner essays (CoNLL-14 recall 30.2% vs. 42.5%; W&I F0.5 42.48 vs. 51.71). Use `marinarosa/pasqualina-b2-4b` if maximum learner-essay recall matters more than latency and footprint.
+- **Unfiltered scores (230M main):** CoNLL-14 **52.14**, W&I **42.38**, FCE PT-L1 **48.27**. Clean FPR by source: WikiText **1.50%**, FineWeb-Edu **5.50%**, Dolly-15k **7.50%**.
 
-The 3.58% clean-text number counts every changed sentence. A manual review found that 31 of the 43 changes fixed real errors in the source text. The remaining 12 changes were unwanted or incorrect. This means that the estimated rate of unwanted edits was about 1% on that test set. This review does not remove the risk on other kinds of text.
+See the [LFM2.5-230M report](reports/lfm25_230m_final/Pasqualina_LFM25_230M_Report.md), [230M Pareto metrics](reports/lfm25_230m_final/pareto_metrics.json), [230M failure taxonomy](reports/lfm25_230m_final/failure_taxonomy.json), and the earlier [4B research report](reports/final/Pasqualina_Final_Report.md).
 
-The model also left all 400 tested WikiText sentences unchanged. It still changed 14.11% of native student essay sentences that had no gold correction. The model is therefore not ready for automatic editing without human review.
+## How training worked (230M Path A)
+
+We ran only the winning pipeline from the 4B study (**Track A SFT → on-policy mistake mining → Track B2 DPO+SFT**), skipping Track B1 (offline DPO hurt Clean FPR on 4B) and Track C (ModernBERT-base 149M is nearly as large as LFM2.5-230M itself):
+
+- **Data:** 32,000 SFT pairs (exact **25% clean identity**) built from W&I+LOCNESS, FCE, clean AmE (WikiText-103, FineWeb-Edu, Dolly-15k), and synthetic PT-EN calques—expanded with **113 opt-in phrase-level PT-EN backward rules** (`PASQ_EXTENDED_CALQUES=1`, raising rule-corrupted calques from 1,695 → 2,233 while keeping `pt_en_calque_test` frozen).
+- **Track A (full fine-tuning SFT):** `lr=5e-5`, 2 epochs, batch size 32, BF16, `completion_only_loss=True` (`eval_loss=0.1218`, ~6 min on L4, 8.36 GB peak VRAM).
+- **On-policy mining:** Scanned training-only clean/dirty pools with `track_a_sft_230m_lr5e5` via vLLM (strictly leak-free against eval/val).
+- **Track B2 (full fine-tuning DPO+SFT):** `loss_type=[sigmoid, sft]`, `loss_weights=[1.0, 0.5]`, `beta=0.2`, `lr=2e-6`, 1 epoch, `precompute_ref_log_probs=True` (~3.5 min on L4, 5.14 GB peak VRAM).
+  - *Ablation insight:* The 4B recipe (`w=[1.0, 0.25]` on `lr=2e-5` Track A) drove reward margin to `4.05` and collapsed CoNLL-14 recall (`34.8% → 22.5%`). Raising Track A LR to `5e-5` and using `w=[1.0, 0.5]` preserved recall while keeping Clean FPR under 5%.
+- **Total Colab cost:** **7.15 compute units** on an NVIDIA L4 (including corpus rebuild, 30B synthesis/filtering, 3 SFT runs, 2 mining passes, 7 DPO runs, 10 vLLM evals, NLI, and bootstrap plots).
 
 ## Understanding the benchmarks
 
-**Grammatical error correction, or GEC**, means correcting grammar and usage in text. A correction can be natural English but still be a bad result if it changes the meaning or rewrites text that was already correct.
-
-**ERRANT** is a standard tool that aligns a system's edits with human reference edits. It counts correct edits, unnecessary edits, and missed edits. Version 3.0.2 was used here.
-
-**Precision** asks: of the edits the system made, how many were correct? **Recall** asks: of the corrections needed, how many did the system find?
-
-**F0.5** combines precision and recall. It gives precision twice the weight of recall. This matters because an editor that makes many unnecessary changes is frustrating to use. F0.5 is not a percentage of correct sentences.
-
-For example, if a system makes 10 edits and 6 are correct, precision is 60%. If the human references contain 20 required edits and the system finds 6, recall is 30%. F0.5 is about 51.4.
-
-**CoNLL-2014** is a standard GEC test set. It contains 1,312 sentences from 50 student essays with two annotators. It tests general learner errors, not only Portuguese influence.
-
-**W&I+LOCNESS** contains learner writing and native-speaker writing. The development set has 4,384 sentences. **FCE PT-L1** is our held-out set of 358 sentences from 18 Portuguese-speaking learners' FCE essays.
-
-**PT-EN calques** are words or sentence patterns copied too directly from Portuguese into English. Examples include `make a question`, `depend of`, and `actually` used to mean `currently`. Our test has 190 examples across 18 error categories. It was built for this project and is not an independent public benchmark.
-
-**Clean false positive rate** is the percentage of already acceptable sentences that the model changes. Lower is better. A model that copies clean text exactly gets 0%.
-
-The British and American English distinction matters. Some reference corpora accept British spellings such as `colour` and `analyse`. Valid British English was not treated as an error. The main table uses sentences compatible with the American English target. The full report also gives unfiltered results and confidence intervals.
-
-**Natural language inference, or NLI**, checks whether one sentence entails or contradicts another. We used it as an automated warning for meaning changes. It can miss subtle changes, so it does not replace human review.
-
-## How training worked
-
-**Supervised fine-tuning, or SFT**, teaches the model with input and desired output pairs. Track A used 32,000 pairs. One quarter contained clean input with the same text as the target. This taught the model to copy acceptable text.
-
-**LoRA** means Low-Rank Adaptation. Instead of changing every model weight during training, LoRA learns small matrices for selected layers. This reduces training memory and produces a small adapter. The published Hugging Face model has those adapter changes merged into the base weights for easy use.
-
-**Direct Preference Optimization, or DPO**, trains on pairs of possible answers. The preferred answer is the minimal correction. The other answer preserves the meaning but edits too much. We also kept an SFT loss to reduce the chance that training damages the preferred answer.
-
-Track B1 used synthetic over-edits. It performed worse than Track A on clean text. Track B2 instead collected real mistakes made by Track A: unwanted edits to clean text and excessive edits to incorrect text. This is called **on-policy** training because the negative examples come from the model's own current behavior. Track B2 used 10,641 such preference examples and improved both correction quality and copying behavior.
-
-**Gating** is an optional step that decides whether text needs editing before calling the large model. We trained a ModernBERT classifier for this purpose. A fast threshold skipped 90.4% of clean requests and reduced median latency from 869.5 ms to 19.48 ms on mixed traffic. It also missed some valid-looking false friends such as `parents` used for `relatives`. Use Track B2 without the gate when catching those errors matters.
-
-## Cost and latency
-
-Batch processing on the L4 cost an estimated **$0.0483 per million input and output tokens** for Track B2. This estimate assumes an L4 price of $0.55 per hour and 70% utilization. It is not a quote from a hosting provider and does not include engineering, storage, or review costs.
-
-Single-request Track B2 latency was 869.5 ms at the median and 1,502.9 ms at the 95th percentile. P95 means that 95% of measured requests were at or below that time. It is important because a small number of slow requests can make a product feel unreliable even when the median is good.
-
-The report includes results for different clean-traffic percentages and compares these estimates with API list prices. No commercial API was used for training or evaluation.
+- **ERRANT 3.0.2 & F0.5:** Aligns system edits against human references. F0.5 weights precision twice as heavily as recall because unnecessary edits frustrate users.
+- **CoNLL-2014 / W&I+LOCNESS / FCE PT-L1:** Standard learner GEC benchmarks (`FCE PT-L1` holds out Portuguese-speaking learners). Valid British spellings are excluded from American English-compatible slices.
+- **PT-EN calques:** Project-built 190-sentence test across 18 Portuguese-to-English interference categories (e.g., `make a question`, `depend of`, `actually` for `currently`).
+- **Clean FPR:** Percentage of already acceptable sentences modified (strict NFC match).
+- **NLI contradiction:** Bidirectional `DeBERTa-v3-base-mnli-fever-anli` warning check for meaning shifts (cannot guarantee no subtle meaning change).
 
 ## When not to use this model
 
-- Do not apply edits automatically to legal, medical, financial, or compliance text. The model can change a technical detail even when most of the sentence is correct.
-- Do not use it for fiction, poetry, jokes, or deliberate unusual wording without review. It may remove intentional style.
-- Do not expect it to rebuild very broken or long multi-error sentences. It often makes a partial correction or leaves the text unchanged.
-- Mask code, URLs, commands, identifiers, and other text that must remain exact before inference.
-- Do not use the fast gate when Portuguese false friends are a priority. The gate can classify a grammatical but incorrect sentence as clean.
-
-The [failure taxonomy](reports/final/failure_taxonomy.json) and [full report](reports/final/Pasqualina_Final_Report.md) contain 25 concrete failure examples with the source text, model output, and explanation.
+- Do not apply edits automatically to legal, medical, financial, or compliance text.
+- Do not use it for fiction, poetry, jokes, or deliberate unusual wording without review.
+- Do not expect full reconstruction of heavily broken or long multi-error sentences (use `pasqualina-b2-4b` or a larger model/human editor).
+- Mask code, URLs, commands, identifiers, and exact tokens before inference.
 
 ## Repository map
 
-- `examples/inference.py`: load the published model and edit text.
-- `configs/project.yaml`: model names, data filters, and training settings.
-- `src/pasqualina/`: prompts, dataset filters, token alignment, calque categories, and metric code.
-- `scripts/01_prepare_corpora.py`: prepare corpora and evaluation sets.
-- `scripts/03_synthesize_data.py`: generate synthetic Portuguese-influenced examples.
-- `scripts/04_filter_dataset.py`: filter candidates for meaning preservation and edit size.
-- `scripts/05_train_track_a_sft.py`: supervised LoRA training.
-- `scripts/06_train_track_b_dpo.py`: preference training with an SFT loss.
-- `scripts/06b_mine_onpolicy_dpo.py`: collect Track A mistakes for Track B2.
-- `scripts/07_train_track_c_gate.py`: train the optional edit detector.
-- `scripts/08_run_inference_and_latency.py`: generate outputs and measure latency.
-- `scripts/09_evaluate_all.py`: calculate benchmark results and plots.
-- `reports/final/`: full report, metrics, failure examples, and figures.
+- `configs/lfm25_230m.yaml` / `configs/project.yaml`: 230M main and 4B reference configs.
+- `examples/inference.py`: load `marinarosa/pasqualina-b2-230m` and edit text.
+- `src/pasqualina/`: prompts, dataset filters, token alignment, extended PT-EN calque taxonomy, and ERRANT metric code.
+- `scripts/smoke_test_lfm25.py`: pre-flight token, padding-mask (`right`/`left`), and vLLM check for `Lfm2ForCausalLM`.
+- `scripts/run_lfm25_230m.sh`: resumable Path A Colab pipeline driver for `LFM2.5-230M`.
+- `scripts/01_prepare_corpora.py` – `scripts/09_evaluate_all.py`: data prep, synthesis, filtering, full-FT/LoRA SFT, on-policy mining, full-FT/LoRA DPO+SFT, inference/latency, NLI scoring, and Pareto evaluation.
+- `reports/lfm25_230m_final/`: 230M report, metrics, failure taxonomy, and figures comparing 230M vs. 4B.
+- `reports/final/`: original 4B study report, metrics, failure taxonomy, and figures.
 
-Training scripts require a suitable GPU and additional packages such as TRL, PEFT, and vLLM. They are the exact research scripts, not a one-command hosted training service. Paths in the run scripts reflect the Colab environment used for the experiments and need adjustment for another machine.
-
-## Reproduce the reported tables
-
-Install the evaluation dependencies and the spaCy model, then run:
+## Reproduce the reported plots
 
 ```bash
 pip install -e .
-pip install vllm==0.35.0 trl==1.20.0 peft==0.22.0
 python -m spacy download en_core_web_sm
-python scripts/09_evaluate_all.py --out_dir reports/final --replot_only
+python scripts/09_evaluate_all.py --out_dir reports/lfm25_230m_final --replot_only
 ```
-
-The plot-only command reads the saved metrics and does not rerun model inference. A full reproduction needs the prepared evaluation data, predictions, and trained checkpoints. Large data files and weights are not duplicated in GitHub. The best merged checkpoint is on Hugging Face.
 
 ## License and intended use
 
-The source code is Apache-2.0. The base Qwen model is also Apache-2.0.
-
-This specific model checkpoint is **research-only**. Its training data included W&I+LOCNESS and FCE, which have non-commercial research licenses. Do not assume that you can use this checkpoint in a paid product. A commercial version needs a new training run with commercially usable data, such as C4-200M, plus a fresh license review.
-
-No commercial API budget was used. The experiments consumed 25.98 Colab compute units, all on an NVIDIA L4.
+- **Source code:** Apache-2.0.
+- **Base model:** `LiquidAI/LFM2.5-230M` uses the **LFM Open License v1.0** (Apache-2.0-based; free for research and commercial entities under **$10M USD annual revenue**).
+- **Published weights (`pasqualina-b2-230m` and `pasqualina-b2-4b`):** **Research-only**. Training data included W&I+LOCNESS and FCE, which carry non-commercial research licenses. A commercial release requires retraining on commercially usable data (e.g., filtered C4-200M + Apache-2.0 teacher-synthesized L2 errors + clean AmE).
