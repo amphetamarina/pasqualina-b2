@@ -4,6 +4,7 @@ evaluated models AND apply Track C ModernBERT gate across all eval suites.
 """
 
 import argparse
+import inspect
 import json
 import pathlib
 import time
@@ -29,10 +30,18 @@ def norm_strict(s: str) -> str:
     return unicodedata.normalize("NFC", s).strip()
 
 
+def _dtype_kwarg(dtype: torch.dtype) -> dict:
+    """Use `dtype` on transformers>=5 and `torch_dtype` on transformers 4.x."""
+    params = inspect.signature(AutoModelForSequenceClassification.from_pretrained).parameters
+    if "dtype" in params:
+        return {"dtype": dtype}
+    return {"torch_dtype": dtype}
+
+
 @torch.inference_mode()
 def score_gate_probs(gate_dir: pathlib.Path, texts: list[str], batch_size: int = 256) -> np.ndarray:
     tok = AutoTokenizer.from_pretrained(str(gate_dir))
-    mod = AutoModelForSequenceClassification.from_pretrained(str(gate_dir), torch_dtype=torch.bfloat16).cuda().eval()
+    mod = AutoModelForSequenceClassification.from_pretrained(str(gate_dir), **_dtype_kwarg(torch.bfloat16)).cuda().eval()
     probs = []
     for i in range(0, len(texts), batch_size):
         inp = tok(texts[i : i + batch_size], padding=True, truncation=True, max_length=256, return_tensors="pt").to("cuda")
@@ -81,7 +90,7 @@ def run_track_c_gating(
 
     # Load gate once
     tok = AutoTokenizer.from_pretrained(str(gate_model_dir))
-    mod = AutoModelForSequenceClassification.from_pretrained(str(gate_model_dir), torch_dtype=torch.bfloat16).cuda().eval()
+    mod = AutoModelForSequenceClassification.from_pretrained(str(gate_model_dir), **_dtype_kwarg(torch.bfloat16)).cuda().eval()
 
     routing_stats = {}
     for suite in suites:
@@ -130,7 +139,7 @@ def run_track_c_gating(
 def score_nli_all(preds_root: pathlib.Path, tags: list[str], nli_model_name: str, batch_size: int = 256) -> dict:
     t0 = time.perf_counter()
     tok = AutoTokenizer.from_pretrained(nli_model_name)
-    mod = AutoModelForSequenceClassification.from_pretrained(nli_model_name, torch_dtype=torch.bfloat16).cuda().eval()
+    mod = AutoModelForSequenceClassification.from_pretrained(nli_model_name, **_dtype_kwarg(torch.bfloat16)).cuda().eval()
     id2label = {int(k): v.lower() for k, v in mod.config.id2label.items()}
     ent_idx = [k for k, v in id2label.items() if "entail" in v][0]
     con_idx = [k for k, v in id2label.items() if "contra" in v][0]
@@ -214,6 +223,7 @@ def main():
     ap.add_argument("--gate_summary_json", default=None)
     ap.add_argument("--track_c_tag", default="track_c_gated_4b")
     ap.add_argument("--nli_model", default="MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli")
+    ap.add_argument("--out_json", default="nli_semantic_scores.json", help="Output filename under --preds_root (or absolute path)")
     args = ap.parse_args()
 
     preds_root = pathlib.Path(args.preds_root)
@@ -231,7 +241,11 @@ def main():
             all_tags.append(args.track_c_tag)
 
     nli_res = score_nli_all(preds_root, all_tags, args.nli_model)
-    (preds_root / "nli_semantic_scores.json").write_text(json.dumps(nli_res, indent=2), encoding="utf-8")
+    out_path = pathlib.Path(args.out_json)
+    if not out_path.is_absolute():
+        out_path = preds_root / out_path
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(nli_res, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
