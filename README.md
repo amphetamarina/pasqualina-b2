@@ -26,7 +26,38 @@ The model can still miss errors or make unwanted edits, so review its output bef
 
 ## Run the model
 
-Because `pasqualina-b2-230m` is only **439 MB in BF16**, it runs comfortably on a small GPU or CPU. For `LiquidAI/LFM2.5-230M` architecture support, use **`transformers >= 5.0`**.
+### Fastest way: 146 MB `Q4_K_M` GGUF (`llama.cpp`)
+
+This is the smallest, fastest, and most efficient way to run `pasqualina-b2-230m` locally—**207.8 / 42.5 tok/s** on CPU (`llama-bench`), **73.0 ms P50** on a T4 GPU, **52.57** CoNLL-14 AmE F0.5, **89.41** PT-EN calque F0.5, and **4.08%** Clean FPR. The script automatically sets `temperature=0.0` and `repeat_penalty=1.0` (overriding LFM2.5's inherited `1.05` default) and auto-detects GPU offload when supported.
+
+```bash
+pip install --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu \
+  "llama-cpp-python>=0.3.38" huggingface_hub
+
+# Demo examples
+python examples/inference_gguf.py
+
+# Single sentence (clean stdout, optional --stats to stderr)
+python examples/inference_gguf.py --stats "Can you make a question about the deploy?"
+
+# Pipe lines or stay warm in memory
+printf "I depend of the cache.\nThe deployment completed successfully.\n" | python examples/inference_gguf.py --stdin
+python examples/inference_gguf.py --interactive
+
+# Optional: lossless 8-bit or FP16, or local .gguf file
+python examples/inference_gguf.py --quant q8_0 "I depend of the cache."
+python examples/inference_gguf.py --model-path ./pasqualina-b2-230m-q4_k_m.gguf "I depend of the cache."
+```
+
+Prefer the standalone `llama-server` binary? Pass **`--repeat-penalty 1.0`**:
+
+```bash
+llama-server -m pasqualina-b2-230m-q4_k_m.gguf --port 8080 --repeat-penalty 1.0
+```
+
+### PyTorch / Hugging Face (`transformers >= 5.0`)
+
+Because `pasqualina-b2-230m` is only **439 MB in BF16**, it also runs comfortably directly via `transformers >= 5.0` (required for `LiquidAI/LFM2.5-230M`):
 
 ```bash
 pip install torch "transformers>=5.0"
@@ -132,7 +163,8 @@ We ran only the winning pipeline from the 4B study (**Track A SFT → on-policy 
 ## Repository map
 
 - `configs/lfm25_230m.yaml` / `configs/project.yaml`: 230M main and 4B reference configs.
-- `examples/inference.py`: load `marinarosa/pasqualina-b2-230m` and edit text.
+- `examples/inference_gguf.py`: fastest local runner (`Q4_K_M` GGUF via `llama-cpp-python`, with `--stdin`, `--interactive`, `--stats`, and `repeat_penalty=1.0`).
+- `examples/inference.py`: load `marinarosa/pasqualina-b2-230m` via `transformers` and edit text.
 - `src/pasqualina/`: prompts, dataset filters, token alignment, extended PT-EN calque taxonomy, and ERRANT metric code.
 - `scripts/smoke_test_lfm25.py`: pre-flight token, padding-mask (`right`/`left`), and vLLM check for `Lfm2ForCausalLM`.
 - `scripts/run_lfm25_230m.sh`: resumable Path A Colab pipeline driver for `LFM2.5-230M`.
