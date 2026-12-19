@@ -67,6 +67,7 @@ def main():
     ap.add_argument("--out_train_jsonl", required=True)
     ap.add_argument("--out_val_jsonl", required=True)
     ap.add_argument("--out_audit_json", required=True)
+    ap.add_argument("--stop_tokens", nargs="*", default=None, help="Optional extra stop token strings (e.g. <|im_end|>)")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -129,7 +130,10 @@ def main():
     # 3. Greedy on-policy decoding with Track A via vLLM
     llm = LLM(model=args.track_a_merged, max_model_len=1536, gpu_memory_utilization=0.90, trust_remote_code=True)
     tok = llm.get_tokenizer()
-    sp = SamplingParams(temperature=0.0, max_tokens=256)
+    sp_kwargs = {"temperature": 0.0, "max_tokens": 256}
+    if args.stop_tokens:
+        sp_kwargs["stop"] = args.stop_tokens
+    sp = SamplingParams(**sp_kwargs)
 
     prompts = fmt_prompts(tok, [r["x"] for r in all_scan])
     t_gen = time.perf_counter()
