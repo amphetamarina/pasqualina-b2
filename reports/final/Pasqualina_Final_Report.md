@@ -4,7 +4,7 @@ Date: December 19, 2026
 
 Model: [marinarosa/pasqualina-b2-4b on Hugging Face](https://huggingface.co/marinarosa/pasqualina-b2-4b)
 
-Code: [amphetamarina/pasqualina-new on GitHub](https://github.com/amphetamarina/pasqualina-new)
+Code: [amphetamarina/pasqualina-b2 on GitHub](https://github.com/amphetamarina/pasqualina-b2)
 
 ## 1. Summary
 

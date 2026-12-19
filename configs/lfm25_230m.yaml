@@ -1,6 +1,6 @@
 project:
   name: pasqualina-lfm25-230m
-  repo: amphetamarina/pasqualina-new
+  repo: amphetamarina/pasqualina-b2
   model_repo: marinarosa/pasqualina-b2-230m
   reference_4b_repo: marinarosa/pasqualina-b2-4b
   data_track: "research-only (Path A: W&I+LOCNESS + FCE + synthetic PT-EN calques + clean AmE)"
