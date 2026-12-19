@@ -2,10 +2,9 @@
 """Colab GPU script: Track B Minimal-Edit Preference Optimization (TRL 1.20.0).
 
 Initializes from the merged Track A SFT checkpoint and trains a fresh LoRA adapter
-with TRL 1.20 multi-loss DPO + SFT NLL anchor (`loss_type=["sigmoid", "sft"]`,
-`loss_weights=[1.0, 1.0]`, beta=0.1, LoRA lr=5e-6) so the reference policy is exactly
-Track A SFT without doubling VRAM, mitigating likelihood displacement and length
-bias on exact-copy identity pairs.
+with TRL 1.20 multi-loss DPO + SFT NLL anchor. Track B1 used offline negatives
+with `loss_weights=[1.0, 1.0]`, beta=0.1 and lr=5e-6. The stronger Track B2 used
+on-policy negatives with `loss_weights=[1.0, 0.25]`, beta=0.2 and lr=2e-6.
 """
 
 import argparse

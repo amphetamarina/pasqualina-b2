@@ -23,9 +23,10 @@ checkpoints/
 *.tar.gz
 *.zip
 *.safetensors
-*.bin
 *.pt
 *.parquet
 wandb/
 logs/
 *.log
+# training_args.bin contains binary Trainer state, not model weights.
+models/*/adapter/training_args.bin

@@ -1,9 +1,10 @@
 project:
   name: pasqualina
-  repo: amphetamarina/pasquialina-new
+  repo: amphetamarina/pasqualina-new
+  model_repo: marinarosa/pasqualina-b2-4b
   data_track: research-only (W&I+LOCNESS + FCE + synthetic PT-EN calques + clean AmE)
   api_budget_usd: 0
-  compute: Google Colab H100 (connected CLI)
+  compute: Google Colab L4 (connected CLI)
 
 models:
   primary_slm: Qwen/Qwen3-4B-Instruct-2507
@@ -44,10 +45,18 @@ training:
     loss_type: [sigmoid, sft]
     loss_weights: [1.0, 1.0]
     beta: 0.1
-    lr: 5.0e-7
+    lr: 5.0e-6
     epochs: 1
     effective_batch_size: 32
-    max_length: 512
+    max_length: 320
+  track_b2:
+    loss_type: [sigmoid, sft]
+    loss_weights: [1.0, 0.25]
+    beta: 0.2
+    lr: 2.0e-6
+    epochs: 1
+    effective_batch_size: 32
+    max_length: 320
   track_c:
     model: answerdotai/ModernBERT-base
     lr: 3.0e-5
