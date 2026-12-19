@@ -21,6 +21,7 @@ Outputs under data/processed/:
 """
 
 import json
+import os
 import pathlib
 import random
 import re
@@ -628,10 +629,15 @@ def main():
     bw_train = []
     bw_cat_counts: Counter = Counter()
     doc_perturb_counts: Counter = Counter()
+    use_extended_calques = os.environ.get("PASQ_EXTENDED_CALQUES", "0") == "1"
+    if use_extended_calques:
+        print("  Using EXTENDED_BACKWARD_RULES for training pool backward calques")
     for row in train_ame_all:
         if doc_perturb_counts[row["doc_id"]] >= 3:
             continue
-        res = apply_backward_corruption(row["text"], rng, max_edits=2)
+        res = apply_backward_corruption(
+            row["text"], rng, max_edits=2, include_extended=use_extended_calques
+        )
         if res is None:
             continue
         corrupted, cats = res
