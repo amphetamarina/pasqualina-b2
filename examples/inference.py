@@ -33,6 +33,7 @@ def edit(tokenizer, model, text: str) -> str:
             **inputs,
             max_new_tokens=256,
             do_sample=False,
+            repetition_penalty=1.0,
             temperature=None,
             top_p=None,
             top_k=None,

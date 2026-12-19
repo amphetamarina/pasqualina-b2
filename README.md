@@ -4,7 +4,9 @@ Pasqualina edits non-native English into natural American English. It tries to c
 
 The **main model** is **`pasqualina-b2-230m`**, a **230 million parameter** model based on [`LiquidAI/LFM2.5-230M`](https://huggingface.co/LiquidAI/LFM2.5-230M) (`Lfm2ForCausalLM`, hybrid double-gated short-convolution + GQA blocks). It is **17× smaller**, **10.4× faster** at single-request median latency, and **6.8× cheaper** to serve on an NVIDIA L4 than the previous 4B model—while hitting **89.34 F0.5** on Portuguese-to-English calques and **4.83%** clean false positive rate.
 
-- **Main model (230M, ~439 MB BF16):** `marinarosa/pasqualina-b2-230m` *(weights prepared; Hugging Face upload pending login)*
+- **Main model (230M, ~439 MB BF16):** [marinarosa/pasqualina-b2-230m on Hugging Face](https://huggingface.co/marinarosa/pasqualina-b2-230m)
+- **GGUF (`llama.cpp` / Ollama — `Q4_K_M`, `Q8_0`, `F16`):** [marinarosa/pasqualina-b2-230m-GGUF](https://huggingface.co/marinarosa/pasqualina-b2-230m-GGUF)
+- **ONNX (`onnxruntime-genai` — `fp16`, `q8`, `q4`, `q4f32`):** [marinarosa/pasqualina-b2-230m-ONNX](https://huggingface.co/marinarosa/pasqualina-b2-230m-ONNX)
 - **Higher-capacity reference (4B, ~8 GB BF16):** [marinarosa/pasqualina-b2-4b on Hugging Face](https://huggingface.co/marinarosa/pasqualina-b2-4b) — complete merged weights that passed a full tensor audit and fresh-download GPU inference test ([weight verification](reports/final/model_weight_verification.json), [publication test](reports/final/model_publication_test.json)).
 
 ## What the model does
@@ -58,7 +60,9 @@ prompt = tokenizer.apply_chat_template(
 )
 inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
 with torch.inference_mode():
-    output = model.generate(**inputs, max_new_tokens=256, do_sample=False)
+    output = model.generate(
+        **inputs, max_new_tokens=256, do_sample=False, repetition_penalty=1.0
+    )
 answer = output[0, inputs["input_ids"].shape[1]:]
 print(tokenizer.decode(answer, skip_special_tokens=True))
 ```
@@ -83,7 +87,21 @@ Key comparisons for the main 230M model (`b2_230m_w05_lr2e6`):
 - **Trade-off vs. 4B:** Lower recall on complex multi-error learner essays (CoNLL-14 recall 30.2% vs. 42.5%; W&I F0.5 42.48 vs. 51.71). Use `marinarosa/pasqualina-b2-4b` if maximum learner-essay recall matters more than latency and footprint.
 - **Unfiltered scores (230M main):** CoNLL-14 **52.14**, W&I **42.38**, FCE PT-L1 **48.27**. Clean FPR by source: WikiText **1.50%**, FineWeb-Edu **5.50%**, Dolly-15k **7.50%**.
 
-See the [LFM2.5-230M report](reports/lfm25_230m_final/Pasqualina_LFM25_230M_Report.md), [230M Pareto metrics](reports/lfm25_230m_final/pareto_metrics.json), [230M failure taxonomy](reports/lfm25_230m_final/failure_taxonomy.json), and the earlier [4B research report](reports/final/Pasqualina_Final_Report.md).
+See the [LFM2.5-230M report](reports/lfm25_230m_final/Pasqualina_LFM25_230M_Report.md), [230M Pareto metrics](reports/lfm25_230m_final/pareto_metrics.json), [GGUF/ONNX export verification](reports/lfm25_230m_final/export_verification.json), [230M failure taxonomy](reports/lfm25_230m_final/failure_taxonomy.json), and the earlier [4B research report](reports/final/Pasqualina_Final_Report.md).
+
+## Quantized exports (GGUF & ONNX)
+
+All exports were verified on the **full** 2,702-sentence regression suite (`190` PT-EN calques, `1,200` Clean AmE, `1,312` CoNLL-14) on an NVIDIA T4. For GGUF/`llama.cpp`, always pass **`--repeat-penalty 1.0`** (overriding LFM2.5's inherited `1.05` default, which raises Clean FPR from `4.0% → 7.0%`).
+
+| Runtime | Format | Size | CoNLL-14 AmE F0.5 (P / R) | PT-EN calque F0.5 | Clean FPR | T4 P50 / P95 | CPU `llama-bench` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `llama.cpp` | **`q4_k_m` GGUF (`rep=1.0`)** | **146.3 MiB** | **52.57** (63.9 / 30.7) | **89.41** | **4.08%** | **73.0 / 141.8 ms** | **207.8 / 42.5 tok/s** |
+| `llama.cpp` | `q8_0` GGUF (`rep=1.0`) | 235.2 MiB | **52.61** (65.3 / 29.6) | 88.72 | **4.00%** | 75.0 / 145.2 ms | 92.1 / 28.8 tok/s |
+| `llama.cpp` | `f16` GGUF (`rep=1.0`) | 440.5 MiB | **52.64** (65.3 / 29.6) | 88.86 | **4.08%** | 102.1 / 198.4 ms | 151.7 / 19.7 tok/s |
+| `onnxruntime-genai` | **`fp16` ONNX** | 453.8 MiB | **52.66** (65.4 / 29.6) | 88.86 | **4.17%** | **77.3 / 133.1 ms** | — |
+| `onnxruntime-genai` | **`q8` ONNX (default)** | 284.8 MiB | **52.64** (65.3 / 29.6) | 88.86 | **4.17%** | 199.4 / 376.4 ms | — |
+| `onnxruntime-genai` | `q4` ONNX | 214.7 MiB | 52.16 (62.9 / 31.0) | 86.57 | 5.33% | 199.8 / 379.7 ms | — |
+| `onnxruntime-genai` | `q4f32` ONNX | 384.5 MiB | 50.68 (59.2 / 32.2) | 84.92 | 5.42% | 215.0 / 398.6 ms | — |
 
 ## How training worked (230M Path A)
 
