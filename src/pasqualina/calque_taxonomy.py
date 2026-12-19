@@ -338,17 +338,148 @@ BACKWARD_RULES: list[tuple[str, re.Pattern, str]] = [
 ]
 
 
+# Opt-in extended PT-EN backward corruption rules curated from the earlier
+# pasqualina PT-EN mistake catalogue (amphetamarina/pasqualina docs/03-brazilian-english-mistakes.md).
+# Kept separate from BACKWARD_RULES so frozen eval generation (pt_en_calque_test)
+# remains unchanged; enable for training pools via apply_backward_corruption(..., include_extended=True).
+# Only unambiguous phrase-level patterns are included (no bare-word false friends).
+EXTENDED_BACKWARD_RULES: list[tuple[str, re.Pattern, str]] = [
+    # Anchored false friends (verbs / adjectives / nouns)
+    ("false_friends_verbs", re.compile(r"\badmit the mistake\b"), "assume the mistake"),
+    ("false_friends_verbs", re.compile(r"\bbring the meeting forward\b"), "anticipate the meeting"),
+    ("false_friends_verbs", re.compile(r"\bgive the book back\b"), "devolve the book"),
+    ("false_friends_verbs", re.compile(r"\bmanufacture cars\b"), "fabricate cars"),
+    ("false_friends_verbs", re.compile(r"\battend a lecture\b"), "assist a lecture"),
+    ("false_friends_verbs", re.compile(r"\bearn money\b"), "win money"),
+    ("false_friends_verbs", re.compile(r"\bgain weight\b"), "win weight"),
+    ("false_friends_verbs", re.compile(r"\bgain experience\b"), "win experience"),
+    ("false_friends_verbs", re.compile(r"\bmissed the bus\b"), "lost the bus"),
+    ("false_friends_verbs", re.compile(r"\bwaste time\b"), "lose time"),
+    ("false_friends_verbs", re.compile(r"\bwastes time\b"), "loses time"),
+    ("false_friends_verbs", re.compile(r"\blend me\b"), "borrow me"),
+    ("false_friends_adjectives", re.compile(r"\bprivate school\b"), "particular school"),
+    ("false_friends_adjectives", re.compile(r"\bgot angry with me\b"), "got brave with me"),
+    ("false_friends_people_places", re.compile(r"\bcar factory\b"), "car fabric"),
+    ("false_friends_people_places", re.compile(r"\bfor your convenience\b"), "for your commodity"),
+    ("false_friends_people_places", re.compile(r"\bfor your review\b"), "for your appreciation"),
+    ("false_friends_people_places", re.compile(r"\btook the exam\b"), "made the contest"),
+    ("false_friends_people_places", re.compile(r"\bgood news\b"), "good notices"),
+    ("false_friends_people_places", re.compile(r"\bwatch the soap opera\b"), "watch the novel"),
+    ("false_friends_people_places", re.compile(r"\bfinancial loss\b"), "financial prejudice"),
+    ("false_friends_people_places", re.compile(r"\bsummary of the\b"), "resume of the"),
+    ("false_friends_people_places", re.compile(r"\bissuance of the invoice\b"), "emission of the invoice"),
+    # Light-verb collocations & state calques (fazer / dar / ter / ficar)
+    ("light_verb_collocations", re.compile(r"\bthrow a party\b"), "make a party"),
+    ("light_verb_collocations", re.compile(r"\btake a course\b"), "make a course"),
+    ("light_verb_collocations", re.compile(r"\btake an exam\b"), "make an exam"),
+    ("light_verb_collocations", re.compile(r"\bdo a favor\b"), "make a favor"),
+    ("light_verb_collocations", re.compile(r"\bdo homework\b"), "make homework"),
+    ("light_verb_collocations", re.compile(r"\bdo the dishes\b"), "make the dishes"),
+    ("light_verb_collocations", re.compile(r"\btake a photo\b"), "make a photo"),
+    ("light_verb_collocations", re.compile(r"\btake a trip\b"), "make a travel"),
+    ("light_verb_collocations", re.compile(r"\bgo for a walk\b"), "make a walk"),
+    ("light_verb_collocations", re.compile(r"\bgo on a diet\b"), "make a diet"),
+    ("light_verb_collocations", re.compile(r"\bbe part of\b"), "make part of"),
+    ("light_verb_collocations", re.compile(r"\btake a step\b"), "give a step"),
+    ("light_verb_collocations", re.compile(r"\bthrow an error\b"), "give an error"),
+    ("light_verb_collocations", re.compile(r"\bkeep the change\b"), "stay with the change"),
+    ("light_verb_collocations", re.compile(r"\bfind out\b"), "stay knowing"),
+    ("light_verb_collocations", re.compile(r"\bturn on the light\b"), "open the light"),
+    ("light_verb_collocations", re.compile(r"\bturn off the light\b"), "close the light"),
+    ("tense_stative_age", re.compile(r"\bbe sure\b"), "have sure"),
+    ("tense_stative_age", re.compile(r"\bis right\b"), "has reason"),
+    ("tense_stative_age", re.compile(r"\bbe careful\b"), "have care"),
+    ("tense_stative_age", re.compile(r"\bis hungry\b"), "has hunger"),
+    ("tense_stative_age", re.compile(r"\bis thirsty\b"), "has thirst"),
+    ("tense_stative_age", re.compile(r"\bis afraid\b"), "has fear"),
+    ("tense_stative_age", re.compile(r"\bis sleepy\b"), "has sleep"),
+    ("tense_stative_age", re.compile(r"\bin a hurry\b"), "with hurry"),
+    ("tense_stative_age", re.compile(r"\bI agree\b"), "I am agree"),
+    ("tense_stative_age", re.compile(r"\bI was born\b"), "I born"),
+    ("tense_stative_age", re.compile(r"\bhow old are you\b"), "how many years do you have"),
+    ("tense_stative_age", re.compile(r"\bhow have you been\b"), "how have you be"),
+    ("pragmatics_chat_directness", re.compile(r"\bdefinitely\b"), "with certainty"),
+    ("pragmatics_chat_directness", re.compile(r"\bthere is no way\b"), "there is no how"),
+    ("pragmatics_chat_directness", re.compile(r"\bany questions\?"), "any doubts?"),
+    ("pragmatics_chat_directness", re.compile(r"\bhave a question\b"), "have a doubt"),
+    ("pragmatics_chat_directness", re.compile(r"\btell me\b"), "say me"),
+    ("pragmatics_chat_directness", re.compile(r"\bI think so\b"), "I think that yes"),
+    # Prepositions & complements
+    ("prepositions", re.compile(r"\bon the internet\b"), "in the internet"),
+    ("prepositions", re.compile(r"\bon TV\b"), "in the TV"),
+    ("prepositions", re.compile(r"\bon Monday\b"), "in Monday"),
+    ("prepositions", re.compile(r"\bat night\b"), "in the night"),
+    ("prepositions", re.compile(r"\bin the morning\b"), "at the morning"),
+    ("prepositions", re.compile(r"\bon the bus\b"), "in the bus"),
+    ("prepositions", re.compile(r"\bat home\b"), "in home"),
+    ("prepositions", re.compile(r"\bgo home\b"), "go to home"),
+    ("prepositions", re.compile(r"\bat the age of\b"), "in the age of"),
+    ("prepositions", re.compile(r"\bfor example\b"), "by example"),
+    ("prepositions", re.compile(r"\bon the other hand\b"), "by the other side"),
+    ("prepositions", re.compile(r"\bfor this reason\b"), "by this reason"),
+    ("prepositions", re.compile(r"\bfor the first time\b"), "by the first time"),
+    ("prepositions", re.compile(r"\bon the contrary\b"), "by the contrary"),
+    ("prepositions", re.compile(r"\bcount on\b"), "count with"),
+    ("prepositions", re.compile(r"\bworried about\b"), "worried with"),
+    ("prepositions", re.compile(r"\baccording to\b"), "according with"),
+    ("prepositions", re.compile(r"\bdifferent from\b"), "different of"),
+    ("prepositions", re.compile(r"\bdivorced from\b"), "divorced of"),
+    ("prepositions", re.compile(r"\bcomposed of\b"), "composed by"),
+    ("prepositions", re.compile(r"\bsame as\b"), "same of"),
+    ("prepositions", re.compile(r"\bequal to\b"), "equal than"),
+    ("prepositions", re.compile(r"\bright now\b"), "in this moment"),
+    ("prepositions", re.compile(r"\bat the end of the day\b"), "in the end of the day"),
+    ("prepositions", re.compile(r"\binstead of\b"), "instead to"),
+    ("prepositions", re.compile(r"\bhave to do with\b"), "have to see with"),
+    ("prepositions", re.compile(r"\banswer the question\b"), "answer to the question"),
+    ("prepositions", re.compile(r"\bthink about you\b"), "think in you"),
+    ("gerund_vs_infinitive", re.compile(r"\bmade me wait\b"), "made me to wait"),
+    ("gerund_vs_infinitive", re.compile(r"\bknow how to\b"), "know to"),
+    # Articles, uncountables, agreement, relatives & word order
+    ("articles_determiners", re.compile(r"\bevery day\b"), "all the days"),
+    ("articles_determiners", re.compile(r"\bmost of\b"), "the most of"),
+    ("articles_determiners", re.compile(r"\bother people\b"), "others people"),
+    ("articles_determiners", re.compile(r"\blast week\b"), "in the last week"),
+    ("articles_determiners", re.compile(r"\bnext week\b"), "in the next week"),
+    ("agreement_quantifiers", re.compile(r"\bhomework\b"), "homeworks"),
+    ("agreement_quantifiers", re.compile(r"\bfurniture\b"), "furnitures"),
+    ("agreement_quantifiers", re.compile(r"\bluggage\b"), "luggages"),
+    ("agreement_quantifiers", re.compile(r"\bknowledge\b"), "knowledges"),
+    ("agreement_quantifiers", re.compile(r"\bevidence\b"), "evidences"),
+    ("agreement_quantifiers", re.compile(r"\bthe news is\b"), "the news are"),
+    ("agreement_quantifiers", re.compile(r"\bthe police are\b"), "the police is"),
+    ("agreement_quantifiers", re.compile(r"\btoo many people\b"), "too much people"),
+    ("word_order_adverbs", re.compile(r"\bgood enough\b"), "enough good"),
+    ("word_order_adverbs", re.compile(r"\btwo more days\b"), "more two days"),
+    ("word_order_adverbs", re.compile(r"\bthe person who\b"), "the person which"),
+    ("word_order_adverbs", re.compile(r"\beverything that\b"), "everything what"),
+    ("word_order_adverbs", re.compile(r"\bwhat do you want\b"), "what you want"),
+    ("word_order_adverbs", re.compile(r"\bwhat does this mean\b"), "what means this"),
+    # Unambiguous Brazilianisms / register
+    ("tech_domain_calques", re.compile(r"\bUSB stick\b"), "pen drive"),
+    ("tech_domain_calques", re.compile(r"\bworking from home\b"), "in home office"),
+    ("tech_domain_calques", re.compile(r"\bweight training\b"), "musculation"),
+    ("register_email_slack", re.compile(r"\bhiring process\b"), "selective process"),
+    ("register_email_slack", re.compile(r"\bgive me some\b"), "provide me some"),
+    ("register_email_slack", re.compile(r"\bat first\b"), "in a first moment"),
+]
+
+
 def apply_backward_corruption(
     clean_sentence: str,
     rng: random.Random,
     max_edits: int = 2,
+    include_extended: bool = False,
 ) -> tuple[str, list[str]] | None:
     """Apply 1..max_edits realistic PT-EN backward corruption rules to a clean AmE sentence.
 
     Returns (corrupted_x, list_of_categories_applied) or None if no rule matches.
+    Set `include_extended=True` to also sample from EXTENDED_BACKWARD_RULES
+    (training pools only; leave False for frozen eval generation).
     """
+    rules = BACKWARD_RULES + EXTENDED_BACKWARD_RULES if include_extended else BACKWARD_RULES
     matching = []
-    for cat, pat, rep in BACKWARD_RULES:
+    for cat, pat, rep in rules:
         if pat.search(clean_sentence):
             matching.append((cat, pat, rep))
     if not matching:
