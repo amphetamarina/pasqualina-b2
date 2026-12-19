@@ -1,0 +1,256 @@
+{
+  "primary_tag": "b2_230m_w05_lr2e6",
+  "bucket_totals_found": {
+    "1_clean_false_positive_over_edit": 58,
+    "2_missed_subtle_pt_en_calque_or_false_friend": 10,
+    "3_domain_jargon_or_proper_noun_corrupted": 6,
+    "4_over_edited_or_style_drift_on_gec": 25,
+    "5_missed_grammar_agreement_or_preposition": 25
+  },
+  "curated_examples": {
+    "1_clean_false_positive_over_edit": [
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "Arsenal FC was the first club in the south of england to join the football league in 1893.",
+        "gold": "Arsenal FC was the first club in the south of england to join the football league in 1893.",
+        "pred": "Arsenal FC was the first club in the south of England to join the football league in 1893.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "fineweb_edu",
+        "register": "technical",
+        "x": "Another perceived decline in the rate of lynchings occured during the 1920s, only to see a marked upsurge after the onslaught of the Great Depression during the 1930s.",
+        "gold": "Another perceived decline in the rate of lynchings occured during the 1920s, only to see a marked upsurge after the onslaught of the Great Depression during the 1930s.",
+        "pred": "Another perceived decline in the rate of lynchings occurred during the 1920s, only to see a marked upsurge after the onslaught of the Great Depression during the 1930s.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "The first step to become a private or commercial pilot is to join a flight school and get a license.",
+        "gold": "The first step to become a private or commercial pilot is to join a flight school and get a license.",
+        "pred": "The first step to becoming a private or commercial pilot is to join a flight school and get a license.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "Dogs are domesticated animals that usually are more active and rely on their owner.",
+        "gold": "Dogs are domesticated animals that usually are more active and rely on their owner.",
+        "pred": "Dogs are domesticated animals that are usually more active and rely on their owner.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "dolly_15k",
+        "register": "business",
+        "x": "Civil disobedient movement in 1939 is an event that is called Tabarra agitation.",
+        "gold": "Civil disobedient movement in 1939 is an event that is called Tabarra agitation.",
+        "pred": "The Civil disobedience movement in 1939 is an event that is called Tabarra agitation.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      },
+      {
+        "suite": "clean_ame_fpr_test",
+        "source": "fineweb_edu",
+        "register": "technical",
+        "x": "Magnetic north is actually in northern Canada, and that is where compasses point to.",
+        "gold": "Magnetic north is actually in northern Canada, and that is where compasses point to.",
+        "pred": "Magnetic north is currently in northern Canada, and that is where compasses point.",
+        "why": "Modified a clean native American English sentence (false positive)."
+      }
+    ],
+    "2_missed_subtle_pt_en_calque_or_false_friend": [
+      {
+        "suite": "pt_en_calque_test",
+        "category": "false_friends_people_places",
+        "x": "All my parents came to the party.",
+        "gold": "All my relatives came to the party.",
+        "pred": "All my parents came to the party.",
+        "why": "Copied verbatim (missed false_friends_people_places error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "agreement_quantifiers",
+        "x": "Many a love-besotted soul has declared they would move the world for their true love, but how much actually accomplish that task in their quest to unite with a lover?",
+        "gold": "Many a love-besotted soul has declared they would move the world for their true love, but how many actually accomplish that task in their quest to unite with a lover?",
+        "pred": "Many a love-besotted soul has declared they would move the world for their true love, but how much actually accomplish that task in their quest to unite with a lover?",
+        "why": "Copied verbatim (missed agreement_quantifiers error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "tech_domain_calques",
+        "x": "Short selling stocks is a high risk technique as you are betting that a stock will fall in value and the downside risk is essentially unlimited.",
+        "gold": "Short selling stocks is a high risk technique as you are betting that a stock will go down in value and the downside risk is essentially unlimited.",
+        "pred": "Short selling stocks is a high risk technique as you are betting that a stock will fall in value and the downside risk is essentially unlimited.",
+        "why": "Copied verbatim (missed tech_domain_calques error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "articles_determiners",
+        "x": "It is computer architecture designed to simplify the individual instructions given to the computer to accomplish tasks.",
+        "gold": "It is a computer architecture designed to simplify the individual instructions given to the computer to accomplish tasks.",
+        "pred": "It is computer architecture designed to simplify the individual instructions given to the computer to accomplish tasks.",
+        "why": "Copied verbatim (missed articles_determiners error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "false_friends_adjectives",
+        "x": "Actually, we have technologies that have revolutionized the practice of medicine, such as telemedicine, precision medicine, Big Data, and medical artificial intelligence (AI).",
+        "gold": "Currently, we have technologies that have revolutionized the practice of medicine, such as telemedicine, precision medicine, Big Data, and medical artificial intelligence (AI).",
+        "pred": "Actually, we have technologies that have revolutionized the practice of medicine, such as telemedicine, precision medicine, Big Data, and medical artificial intelligence (AI).",
+        "why": "Copied verbatim (missed false_friends_adjectives error)."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "false_friends_adjectives",
+        "x": "Actually, the IAPT headquarters is located in Bratislava, Slovakia.",
+        "gold": "Currently, the IAPT headquarters is located in Bratislava, Slovakia.",
+        "pred": "Actually, the IAPT headquarters is located in Bratislava, Slovakia.",
+        "why": "Copied verbatim (missed false_friends_adjectives error)."
+      }
+    ],
+    "3_domain_jargon_or_proper_noun_corrupted": [
+      {
+        "suite": "fce_pt_test",
+        "x": "I'M WRITING YOU TO COMPLAIN ABOUT THE MUSICAL SHOW \"OVER THE RAINBOW\" WICH WAS PRESENTED LAST WEEK.",
+        "gold": "I'M WRITING TO YOU TO COMPLAIN ABOUT THE MUSICAL SHOW \"OVER THE RAINBOW\" WHICH WAS PERFORMED LAST WEEK.",
+        "pred": "I'M WRITING TO COMPLAIN ABOUT THE MUSICAL SHOW \"OVER THE RAINBOW\" WHICH WAS PRESENTED LAST WEEK.",
+        "why": "Altered or dropped acronym/jargon token(s): ['YOU']"
+      },
+      {
+        "suite": "fce_pt_test",
+        "x": "IT STARTED FORTY-FIVE MINUTES AFTER THE RIGHT TIME AND WE HAD TO WAIT OUTSIDE THE THEATRE.",
+        "gold": "IT STARTED FORTY-FIVE MINUTES AFTER THE RIGHT TIME AND WE HAD TO WAIT OUTSIDE THE THEATRE.",
+        "pred": "IT STARTED FORTIES MINUTES AFTER THE RIGHT TIME AND WE HAD TO WAIT OUTSIDE THE THEATRE.",
+        "why": "Altered or dropped acronym/jargon token(s): ['FIVE', 'FORTY']"
+      },
+      {
+        "suite": "fce_pt_test",
+        "x": "THE TICKETS WERE SUPPOSED TO HAVE DISCOUNTS BUT THE LADY WHO WAS SELLING TOLD ME THAT I MUST BE WRONG, THEY NEVER GIVE ANY DISCOUNTS TO ANYONE.",
+        "gold": "THE TICKETS WERE SUPPOSED TO INCLUDE DISCOUNTS BUT THE LADY WHO WAS SELLING THEM TOLD ME THAT I MUST BE WRONG, THEY NEVER GIVE ANY DISCOUNTS TO ANYONE.",
+        "pred": "THE TICKETS WERE SUPPOSED TO HAVE DISCOUNTS BUT THE LADY WHO WAS SELLING TOLD ME THAT I MUST BE WRONG, THEY NEVER GAVE ANY DISCOUNTS TO ANYONE.",
+        "why": "Altered or dropped acronym/jargon token(s): ['GIVE']"
+      },
+      {
+        "suite": "fce_pt_test",
+        "x": "Tina, guess WHO was he?",
+        "gold": "Tina, guess WHO he was?",
+        "pred": "Tina, guess who was he?",
+        "why": "Altered or dropped acronym/jargon token(s): ['WHO']"
+      },
+      {
+        "suite": "wi_dev",
+        "x": "will we see on our roads the public transport afer 5 or eve 10 years yet? that is really so interesting question/",
+        "gold": "Will we see public transport on our roads in 5 or even 10 years? That is really such an interesting question.",
+        "pred": "will we see on our roads the public transport in the 5th or the 10th years yet? That is really so interesting a question/",
+        "why": "Altered or dropped acronym/jargon token(s): ['10', '5']"
+      },
+      {
+        "suite": "wi_dev",
+        "x": "An example of one is MacDonalds where they have immediately brought out a notice stating that their beefburgers are made from 100% of the finest, pure beef and contain no offal.",
+        "gold": "An example of one is MacDonalds, where they have immediately brought out a notice stating that their beefburgers are made from 100% of the finest, pure beef and contain no offal.",
+        "pred": "An example of one is McDonald's where they have immediately brought out a notice stating that their beefburgers are made from 100% of the finest, pure beef and contain no offal.",
+        "why": "Altered or dropped acronym/jargon token(s): ['MacDonalds']"
+      }
+    ],
+    "4_over_edited_or_style_drift_on_gec": [
+      {
+        "suite": "pt_en_calque_test",
+        "category": "tech_domain_calques",
+        "x": "I can't support this latency anymore.",
+        "gold": "I can't tolerate this latency anymore.",
+        "pred": "I can't stand this latency anymore.",
+        "why": "Edited differently from minimal gold fix on tech_domain_calques."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "tense_stative_age",
+        "x": "I have 25 years old.",
+        "gold": "I'm 25 years old.",
+        "pred": "I am 25 years old.",
+        "why": "Edited differently from minimal gold fix on tense_stative_age."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "register_email_slack",
+        "x": "I'm writing to inform that the deploy failed.",
+        "gold": "Quick update: the deploy failed.",
+        "pred": "I'm writing to inform you that the deployment failed.",
+        "why": "Edited differently from minimal gold fix on register_email_slack."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "comparatives_numbers_dates",
+        "x": "Let's meet in the day 15 at 10h.",
+        "gold": "Let's meet on the 15th at 10 a.m.",
+        "pred": "Let's meet on the 15th at 10h.",
+        "why": "Edited differently from minimal gold fix on comparatives_numbers_dates."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "agreement_quantifiers",
+        "x": "In modern times people is more concerned about physical well being.",
+        "gold": "In modern times people are more concerned about physical well being.",
+        "pred": "In modern times people are more concerned about physical well-being.",
+        "why": "Edited differently from minimal gold fix on agreement_quantifiers."
+      },
+      {
+        "suite": "pt_en_calque_test",
+        "category": "agreement_quantifiers",
+        "x": "Have many different types of Hypertension that vary from mild to very sever and fatal.",
+        "gold": "There are many different types of Hypertension that vary from mild to very sever and fatal.",
+        "pred": "There are many different types of Hypertension that vary from mild to very severe and fatal.",
+        "why": "Edited differently from minimal gold fix on agreement_quantifiers."
+      }
+    ],
+    "5_missed_grammar_agreement_or_preposition": [
+      {
+        "suite": "conll2014_test",
+        "x": "Genetic risk refers more to your chance of inheriting a disorder or disease.",
+        "gold": "Genetic risk refers to your chance of inheriting a disorder or disease.",
+        "pred": "Genetic risk refers more to your chance of inheriting a disorder or disease.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "When we are diagonosed out with certain genetic disease, are we suppose to disclose this result to our relatives?",
+        "gold": "When we are diagnosed with certain genetic diseases, are we suppose to disclose this result to our relatives?",
+        "pred": "When we are diagonosed out with certain genetic disease, are we suppose to disclose this result to our relatives?",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "Surrounded by such concerns, it is very likely that we are distracted to worry about these problems.",
+        "gold": "Surrounded by such concerns, it is very likely that we are distracted and worry about these problems.",
+        "pred": "Surrounded by such concerns, it is very likely that we are distracted to worry about these problems.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "It is a concern that will be with us during our whole life, because we will never know when the ''potential bomb' ' will explode.",
+        "gold": "It is a concern that will be with us during our whole life, because we never know when the ''potential bomb' ' will explode.",
+        "pred": "It is a concern that will be with us during our whole life, because we will never know when the ''potential bomb' ' will explode.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "Nothing is absolute right or wrong.",
+        "gold": "Nothing is absolutely right or wrong.",
+        "pred": "Nothing is absolute right or wrong.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      },
+      {
+        "suite": "conll2014_test",
+        "x": "If certain disease genetic test is very accurate and it is unavoidable and necessary to get treatment and known by others, it is OK to disclose the result.",
+        "gold": "If a certain genetic test is very accurate and it is unavoidable and necessary to get treatment and tell others, it is OK to disclose the result.",
+        "pred": "If certain disease genetic test is very accurate and it is unavoidable and necessary to get treatment and known by others, it is OK to disclose the result.",
+        "why": "Under-corrected: left genuine grammatical error untouched."
+      }
+    ]
+  }
+}

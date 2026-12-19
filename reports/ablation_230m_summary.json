@@ -1,0 +1,95 @@
+{
+  "sft": [
+    {
+      "tag": "track_a_sft_230m",
+      "conll_f05": 50.65,
+      "conll_p": 57.1,
+      "conll_r": 34.8,
+      "wi_f05": 41.85,
+      "fce_pt_f05": 43.97,
+      "calque_f05": 82.49,
+      "clean_fpr": 7.5,
+      "locness_fpr": 22.11
+    },
+    {
+      "tag": "track_a_sft_230m_lr5e5",
+      "conll_f05": 51.17,
+      "conll_p": 59.2,
+      "conll_r": 33.2,
+      "wi_f05": 42.3,
+      "fce_pt_f05": 48.46,
+      "calque_f05": 86.03,
+      "clean_fpr": 6.5,
+      "locness_fpr": 16.84
+    },
+    {
+      "tag": "track_a_sft_230m_lr1e4",
+      "conll_f05": 48.14,
+      "conll_p": 55.4,
+      "conll_r": 31.6,
+      "wi_f05": 37.77,
+      "fce_pt_f05": 43.35,
+      "calque_f05": 89.13,
+      "clean_fpr": 7.25,
+      "locness_fpr": 18.95
+    }
+  ],
+  "best_track_a": "track_a_sft_230m_lr5e5",
+  "b2": [
+    {
+      "tag": "b2_230m_sft1_lr5e7",
+      "conll_f05": 50.76,
+      "conll_p": 58.8,
+      "conll_r": 32.8,
+      "wi_f05": 42.35,
+      "fce_pt_f05": 49.16,
+      "calque_f05": 86.35,
+      "clean_fpr": 6.42,
+      "locness_fpr": 16.42
+    },
+    {
+      "tag": "b2_230m_sft1_lr1e6",
+      "conll_f05": 51.62,
+      "conll_p": 60.4,
+      "conll_r": 32.7,
+      "wi_f05": 42.34,
+      "fce_pt_f05": 48.87,
+      "calque_f05": 87.98,
+      "clean_fpr": 6.08,
+      "locness_fpr": 15.37
+    },
+    {
+      "tag": "b2_230m_33c_sft05_lr1e6",
+      "conll_f05": 51.38,
+      "conll_p": 59.9,
+      "conll_r": 32.8,
+      "wi_f05": 42.46,
+      "fce_pt_f05": 48.69,
+      "calque_f05": 86.03,
+      "clean_fpr": 6.33,
+      "locness_fpr": 15.79
+    },
+    {
+      "tag": "b2_230m_33c_sft1_lr1e6",
+      "conll_f05": 51.13,
+      "conll_p": 59.5,
+      "conll_r": 32.7,
+      "wi_f05": 42.32,
+      "fce_pt_f05": 48.78,
+      "calque_f05": 87.65,
+      "clean_fpr": 6.25,
+      "locness_fpr": 15.37
+    },
+    {
+      "tag": "track_b2_onpolicy_dpo_230m",
+      "conll_f05": 47.52,
+      "conll_p": 65.8,
+      "conll_r": 22.5,
+      "wi_f05": 39.76,
+      "fce_pt_f05": 48.64,
+      "calque_f05": 87.73,
+      "clean_fpr": 3.17,
+      "locness_fpr": 7.58
+    }
+  ]
+}
