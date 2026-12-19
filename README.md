@@ -5,7 +5,7 @@ Pasqualina edits non-native English into natural American English. It tries to c
 The **main model** is **`pasqualina-b2-230m`**, a **230 million parameter** model based on [`LiquidAI/LFM2.5-230M`](https://huggingface.co/LiquidAI/LFM2.5-230M) (`Lfm2ForCausalLM`, hybrid double-gated short-convolution + GQA blocks). It is **17× smaller**, **10.4× faster** at single-request median latency, and **6.8× cheaper** to serve on an NVIDIA L4 than the previous 4B model—while hitting **89.34 F0.5** on Portuguese-to-English calques and **4.83%** clean false positive rate.
 
 - **Main model (230M, ~439 MB BF16):** `marinarosa/pasqualina-b2-230m` *(weights prepared; Hugging Face upload pending login)*
-- **Higher-capacity reference (4B, ~8 GB BF16):** [marinarosa/pasqualina-b2-4b on Hugging Face](https://huggingface.co/marinarosa/pasqualina-b2-4b)
+- **Higher-capacity reference (4B, ~8 GB BF16):** [marinarosa/pasqualina-b2-4b on Hugging Face](https://huggingface.co/marinarosa/pasqualina-b2-4b) — complete merged weights that passed a full tensor audit and fresh-download GPU inference test ([weight verification](reports/final/model_weight_verification.json), [publication test](reports/final/model_publication_test.json)).
 
 ## What the model does
 
