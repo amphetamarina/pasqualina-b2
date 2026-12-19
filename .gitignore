@@ -15,6 +15,7 @@ eval_preds/*/.DONE
 models/*/adapter/
 models/*/model/
 models/*_merged/
+models/exports/
 reports/*_preview/
 reports/pilot/
 reports/figures/
