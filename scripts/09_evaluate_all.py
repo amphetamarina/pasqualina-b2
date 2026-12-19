@@ -254,26 +254,32 @@ def make_plots(summary: dict, fig_dir: pathlib.Path) -> None:
     labels = [summary["models"][t]["display_name"] for t in tags]
 
     style_map = {
-        "zero_shot_4b":            ("#d62728", "X", 115),
-        "zero_shot_14b_fp8":       ("#e377c2", "D", 105),
-        "zero_shot_30b_a3b":       ("#ff7f0e", "P", 115),
-        "track_a_sft_4b":          ("#1f77b4", "o", 120),
-        "track_b_dpo_4b":          ("#8c564b", "v", 120),
-        "track_b2_onpolicy_dpo_4b":("#2ca02c", "*", 230),
-        "track_c_gated_b1_4b":     ("#7f7f7f", "^", 115),
-        "track_c_gated_4b":        ("#9467bd", "s", 115),
-        "track_c_gated_b2_fast_4b":("#008080", "h", 130),
+        "zero_shot_4b":              ("#d62728", "X", 115),
+        "zero_shot_14b_fp8":         ("#e377c2", "D", 105),
+        "zero_shot_30b_a3b":         ("#ff7f0e", "P", 115),
+        "track_a_sft_4b":            ("#1f77b4", "o", 120),
+        "track_b_dpo_4b":            ("#8c564b", "v", 120),
+        "track_b2_onpolicy_dpo_4b":  ("#2ca02c", "*", 230),
+        "track_c_gated_b1_4b":       ("#7f7f7f", "^", 115),
+        "track_c_gated_4b":          ("#9467bd", "s", 115),
+        "track_c_gated_b2_fast_4b":  ("#008080", "h", 130),
+        "zero_shot_230m":            ("#bcbd22", "X", 115),
+        "track_a_sft_230m":          ("#17becf", "o", 120),
+        "track_b2_onpolicy_dpo_230m":("#00a676", "*", 230),
     }
     short_lbl = {
-        "zero_shot_4b":            "Zero-Shot 4B",
-        "zero_shot_14b_fp8":       "Zero-Shot 14B-FP8",
-        "zero_shot_30b_a3b":       "Zero-Shot 30B-A3B",
-        "track_a_sft_4b":          "Track A (SFT)",
-        "track_b_dpo_4b":          "Track B1 (Off-Policy DPO)",
-        "track_b2_onpolicy_dpo_4b":"Track B2 (On-Policy DPO)",
-        "track_c_gated_b1_4b":     "Track C: Gate(0.56)+B1",
-        "track_c_gated_4b":        "Track C: Gate(0.21)+B2",
-        "track_c_gated_b2_fast_4b":"Track C: Gate(0.50)+B2",
+        "zero_shot_4b":              "Zero-Shot 4B",
+        "zero_shot_14b_fp8":         "Zero-Shot 14B-FP8",
+        "zero_shot_30b_a3b":         "Zero-Shot 30B-A3B",
+        "track_a_sft_4b":            "Track A (4B SFT)",
+        "track_b_dpo_4b":            "Track B1 (4B Off-DPO)",
+        "track_b2_onpolicy_dpo_4b":  "Track B2 (4B On-DPO)",
+        "track_c_gated_b1_4b":       "Track C: Gate(0.56)+B1",
+        "track_c_gated_4b":          "Track C: Gate(0.21)+B2",
+        "track_c_gated_b2_fast_4b":  "Track C: Gate(0.50)+B2",
+        "zero_shot_230m":            "Zero-Shot LFM2.5-230M",
+        "track_a_sft_230m":          "Track A (230M SFT)",
+        "track_b2_onpolicy_dpo_230m":"Track B2 (230M On-DPO)",
     }
     fallback_colors = ["#d62728", "#e377c2", "#ff7f0e", "#1f77b4", "#8c564b", "#2ca02c", "#7f7f7f", "#9467bd", "#008080"]
     fallback_markers = ["X", "D", "P", "o", "v", "*", "^", "s", "h"]
@@ -360,6 +366,8 @@ def make_plots(summary: dict, fig_dir: pathlib.Path) -> None:
                 "track_c_gated_b1_4b":      (14, -18, "left"),
                 "track_a_sft_4b":           (14, 24, "left"),
                 "track_b_dpo_4b":           (-4, -30, "center"),
+                "track_a_sft_230m":         (16, -12, "left"),
+                "track_b2_onpolicy_dpo_230m":(16, 16, "left"),
             }
         else:
             zoom_offsets = {
@@ -369,6 +377,8 @@ def make_plots(summary: dict, fig_dir: pathlib.Path) -> None:
                 "track_c_gated_b1_4b":      (22, -22, "left"),
                 "track_a_sft_4b":           (22, 16, "left"),
                 "track_b_dpo_4b":           (-4, -30, "center"),
+                "track_a_sft_230m":         (16, -12, "left"),
+                "track_b2_onpolicy_dpo_230m":(16, 16, "left"),
             }
 
         for i, t, fpr, fpr_ci, f05, f05_ci, col, mk, ms in zoom_pts:
@@ -382,7 +392,8 @@ def make_plots(summary: dict, fig_dir: pathlib.Path) -> None:
             ax_zoom.annotate(
                 f"{short_lbl.get(t, t)}\n({fpr:.2f}%, {f05:.2f})",
                 (fpr, f05), textcoords="offset points", xytext=(dx, dy),
-                ha=ha, va="center", fontsize=7.9, fontweight="bold" if t == "track_b2_onpolicy_dpo_4b" else "normal",
+                ha=ha, va="center", fontsize=7.9,
+                fontweight="bold" if t in ("track_b2_onpolicy_dpo_4b", "track_b2_onpolicy_dpo_230m") else "normal",
                 arrowprops=dict(arrowstyle="-", color="#555555", lw=0.75, alpha=0.85),
                 bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#cccccc", alpha=0.93),
                 zorder=8,
@@ -418,11 +429,19 @@ def make_plots(summary: dict, fig_dir: pathlib.Path) -> None:
             x + (i - (len(tags) - 1) / 2) * w, vals, width=w, label=labels[i],
             color=col, edgecolor="black", linewidth=0.55, alpha=0.92,
         )
-        if t in ("zero_shot_14b_fp8", "track_a_sft_4b", "track_b2_onpolicy_dpo_4b", "track_c_gated_b2_fast_4b"):
+        if t in (
+            "zero_shot_14b_fp8",
+            "track_a_sft_4b",
+            "track_b2_onpolicy_dpo_4b",
+            "track_c_gated_b2_fast_4b",
+            "track_a_sft_230m",
+            "track_b2_onpolicy_dpo_230m",
+        ):
             for bar, v in zip(bars, vals):
                 ax.text(
                     bar.get_x() + bar.get_width() / 2, v + 1.0, f"{v:.1f}",
-                    ha="center", va="bottom", fontsize=7.2, fontweight="bold" if t == "track_b2_onpolicy_dpo_4b" else "normal",
+                    ha="center", va="bottom", fontsize=7.2,
+                    fontweight="bold" if t in ("track_b2_onpolicy_dpo_4b", "track_b2_onpolicy_dpo_230m") else "normal",
                     rotation=90,
                 )
     ax.set_xticks(x)
@@ -445,7 +464,7 @@ def make_plots(summary: dict, fig_dir: pathlib.Path) -> None:
         tb_p95 = summary["models"][pref_b]["unit_economics"]["batch1_p95_ms"]
         tb_p50 = summary["models"][pref_b]["unit_economics"]["batch1_p50_ms"]
         tb_cost = summary["models"][pref_b]["unit_economics"]["self_hosted_usd_per_1m_batched"]
-        tb_disp = "Track B2 Ungated (4B)"
+        tb_disp = summary["models"][pref_b].get("display_name", pref_b)
 
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.0), dpi=170)
         c_palette = [("#9467bd", "s", "-"), ("#008080", "h", "-"), ("#7f7f7f", "^", "--")]
@@ -504,6 +523,8 @@ def main():
     ap.add_argument("--tags", nargs="+", default=[])
     ap.add_argument("--display_names", nargs="+", default=[])
     ap.add_argument("--primary_slm_tag", default="track_b2_onpolicy_dpo_4b")
+    ap.add_argument("--nli_json", default=None, help="Optional path to NLI scores JSON (defaults to preds_root/nli_semantic_scores.json)")
+    ap.add_argument("--baseline_metrics_json", default=None, help="Optional existing pareto_metrics.json whose models are merged into the output for side-by-side plots")
     ap.add_argument("--l4_usd_per_hr", type=float, default=0.55)
     ap.add_argument("--errant_bin_dir", default="/work/pasquialina-new/.venv/bin")
     ap.add_argument("--n_bootstrap", type=int, default=1000)
@@ -525,7 +546,7 @@ def main():
     errant_bin = pathlib.Path(args.errant_bin_dir)
 
     # Load NLI scores if computed on GPU
-    nli_path = preds_root / "nli_semantic_scores.json"
+    nli_path = pathlib.Path(args.nli_json) if args.nli_json else (preds_root / "nli_semantic_scores.json")
     nli_all = json.loads(nli_path.read_text(encoding="utf-8")) if nli_path.exists() else {}
 
     # Load M2 metadata & build LOCNESS N.dev human-gold 0-edit index mapping into wi_dev
@@ -559,6 +580,12 @@ def main():
     )
 
     summary = {"models": {}, "reference_api_economics": {}}
+    if args.baseline_metrics_json:
+        base_path = pathlib.Path(args.baseline_metrics_json)
+        if base_path.exists():
+            base_sum = json.loads(base_path.read_text(encoding="utf-8"))
+            summary["models"].update(base_sum.get("models", {}))
+            print(f"[EvalHarness] Preloaded {len(summary['models'])} baseline models from {base_path}", flush=True)
 
     # Compute Dec-2026 commercial frontier API $/1M mixed tokens using observed in:out token ratio (~3.3:1 for short GEC prompts)
     for api_name, (p_in, p_out) in {

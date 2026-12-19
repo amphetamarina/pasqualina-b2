@@ -1,0 +1,62 @@
+project:
+  name: pasqualina-lfm25-230m
+  repo: amphetamarina/pasqualina-new
+  model_repo: marinarosa/pasqualina-b2-230m
+  reference_4b_repo: marinarosa/pasqualina-b2-4b
+  data_track: "research-only (Path A: W&I+LOCNESS + FCE + synthetic PT-EN calques + clean AmE)"
+  model_license: "LFM Open License v1.0 (free for research & commercial use under $10M annual revenue)"
+  api_budget_usd: 0
+  compute: "Google Colab L4 (24 GB, native bf16; T4 fallback requires --fp16)"
+
+models:
+  primary_slm: LiquidAI/LFM2.5-230M
+  base_variant_optional: LiquidAI/LFM2.5-230M-Base
+  architecture: "Lfm2ForCausalLM (hybrid 8 short-conv + 6 GQA blocks, ~230M params)"
+  nli_filter: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+  # Track C ModernBERT-base (~149M) is intentionally skipped for 230M.
+  # Track B1 offline DPO is intentionally skipped (hurt Clean FPR on 4B).
+
+compatibility:
+  min_transformers: ">=5.23.0"
+  min_trl: ">=1.16.0"
+  min_peft: ">=0.21.2"
+  chat_tokens:
+    bos: "<|startoftext|>"
+    im_start: "<|im_start|>"
+    im_end: "<|im_end|>"
+    pad: "<|pad|>"
+  lora_note: "If using LoRA instead of full_ft, use all-linear (Lfm2 uses in_proj/out_proj/w1/w2/w3/q_proj/k_proj/v_proj, not o_proj/gate_proj/up_proj/down_proj)."
+
+inference:
+  temperature: 0.0
+  max_new_tokens: 256
+  repetition_penalty: 1.0 # Ablate 1.0 vs LiquidAI-recommended 1.05 if looping occurs
+  stop_tokens: ["<|im_end|>"]
+
+training:
+  seed: 42
+  identity_share_target: 0.25 # Ablate 0.35-0.40 if 230M Track A Clean FPR > 8%
+  track_a:
+    mode: full_ft
+    lora_fallback_r: 32
+    lora_fallback_alpha: 64
+    lora_fallback_targets: all-linear
+    lr: 2.0e-5
+    epochs: 2
+    per_device_batch: 32
+    grad_accum: 1
+    effective_batch_size: 32
+    max_length: 320
+  track_b2:
+    mode: full_ft
+    precompute_ref_log_probs: true
+    loss_type: [sigmoid, sft]
+    loss_weights: [1.0, 0.25]
+    beta: 0.2
+    lr: 2.0e-6
+    epochs: 1
+    per_device_batch: 8
+    grad_accum: 4
+    effective_batch_size: 32
+    max_length: 320
+    padding_side: left # Switch to right if smoke_test_lfm25.py detects conv mask issues

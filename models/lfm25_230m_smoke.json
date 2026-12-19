@@ -1,0 +1,80 @@
+{
+  "model": "LiquidAI/LFM2.5-230M",
+  "transformers_version": "5.24.1",
+  "torch_version": "2.14.0+cu130",
+  "model_type": "lfm2",
+  "architectures": [
+    "Lfm2ForCausalLM"
+  ],
+  "params": 229693184,
+  "linear_leaf_modules": [
+    "in_proj",
+    "k_proj",
+    "lm_head",
+    "out_proj",
+    "q_proj",
+    "v_proj",
+    "w1",
+    "w2",
+    "w3"
+  ],
+  "conv_leaf_modules": [
+    "conv"
+  ],
+  "tokens": {
+    "bos": [
+      "<|startoftext|>",
+      1
+    ],
+    "eos": [
+      "<|im_end|>",
+      7
+    ],
+    "pad": [
+      "<|pad|>",
+      0
+    ],
+    "im_start_id": 6,
+    "im_end_id": 7,
+    "pad_tok_id": 0
+  },
+  "rendered_prompt": "<|startoftext|><|im_start|>system\nEdit the text for natural American English grammar and idiom using the fewest possible changes. If no changes are needed, output the text verbatim.<|im_end|>\n<|im_start|>user\nCan you make a question about the deploy?<|im_end|>\n<|im_start|>assistant\n",
+  "forward_right_pad": {
+    "padding_side": "right",
+    "seq_len": 19,
+    "loss": 8.07248,
+    "loss_finite": true,
+    "logits_finite": true
+  },
+  "forward_left_pad": {
+    "padding_side": "left",
+    "seq_len": 19,
+    "loss": 8.52557,
+    "loss_finite": true,
+    "logits_finite": true
+  },
+  "hf_generations": [
+    {
+      "input": "Can you make a question about the deploy?",
+      "output": "Sure! Here's a natural American English version of your question:\n\n**\"What is the deployment process for this project?\"**\n\nLet me know if you'd like it to be more formal or casual!"
+    },
+    {
+      "input": "The deployment completed successfully.",
+      "output": "The deployment completed successfully."
+    }
+  ],
+  "vllm": {
+    "ok": true,
+    "version": "0.35.0",
+    "generations": [
+      {
+        "input": "Can you make a question about the deploy?",
+        "output": "Sure! Here's a natural American English version of your question:\n\n**\"Can you help me figure out how to deploy a new application?\"**\n\nLet me know if you'd like a more casual or formal tone!"
+      },
+      {
+        "input": "The deployment completed successfully.",
+        "output": "The deployment completed successfully."
+      }
+    ]
+  }
+}

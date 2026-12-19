@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Colab GPU script: Track B Minimal-Edit Preference Optimization (TRL 1.20.0).
+"""Colab GPU script: Track B Minimal-Edit Preference Optimization (TRL 1.16+/1.20+).
 
-Initializes from the merged Track A SFT checkpoint and trains a fresh LoRA adapter
-with TRL 1.20 multi-loss DPO + SFT NLL anchor. Track B1 used offline negatives
-with `loss_weights=[1.0, 1.0]`, beta=0.1 and lr=5e-6. The stronger Track B2 used
-on-policy negatives with `loss_weights=[1.0, 0.25]`, beta=0.2 and lr=2e-6.
+Initializes from the merged Track A SFT checkpoint and trains either a fresh
+LoRA adapter (`ref_model=None`, so at step 0 policy == ref == Track A SFT) or
+full fine-tuning (`--full_ft`, with `--precompute_ref_log_probs` or a frozen
+`ref_model` copy) using TRL multi-loss DPO + SFT NLL anchor.
 """
 
 import argparse
+import inspect
 import json
 import math
 import pathlib
@@ -75,6 +76,21 @@ def load_jsonl(path: pathlib.Path) -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+def _dtype_kwarg(dtype: torch.dtype) -> dict:
+    """Use `dtype` on transformers>=5 and `torch_dtype` on transformers 4.x."""
+    params = inspect.signature(AutoModelForCausalLM.from_pretrained).parameters
+    if "dtype" in params:
+        return {"dtype": dtype}
+    return {"torch_dtype": dtype}
+
+
+def parse_lora_targets(spec: str):
+    spec = spec.strip()
+    if spec == "all-linear":
+        return "all-linear"
+    return [m.strip() for m in spec.split(",") if m.strip()]
+
+
 def format_dpo_dataset(rows: list[dict], tokenizer) -> Dataset:
     prompts, chosens, rejecteds = [], [], []
     for r in rows:
@@ -103,6 +119,18 @@ def main():
     ap.add_argument("--val_jsonl", required=True)
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--merged_dir", default=None)
+    ap.add_argument("--full_ft", action="store_true", default=False, help="Train all parameters instead of LoRA")
+    ap.add_argument(
+        "--precompute_ref_log_probs",
+        action="store_true",
+        default=False,
+        help="Precompute reference log-probs once before training (recommended for --full_ft)",
+    )
+    ap.add_argument(
+        "--lora_targets",
+        default="q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj",
+        help="Comma-separated module names or 'all-linear' (use 'all-linear' for LFM2.5)",
+    )
     ap.add_argument("--loss_type", nargs="+", default=["sigmoid", "sft"])
     ap.add_argument("--loss_weights", nargs="+", type=float, default=[1.0, 1.0])
     ap.add_argument("--beta", type=float, default=0.1)
@@ -114,6 +142,9 @@ def main():
     ap.add_argument("--per_device_batch", type=int, default=2)
     ap.add_argument("--grad_accum", type=int, default=16)
     ap.add_argument("--max_length", type=int, default=320)
+    ap.add_argument("--padding_side", choices=["left", "right"], default="left")
+    ap.add_argument("--no_grad_ckpt", action="store_true", default=False)
+    ap.add_argument("--fp16", action="store_true", default=False, help="Use fp16 instead of bf16 (e.g. Colab T4)")
     ap.add_argument("--optim", default="adamw_torch_fused")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--max_train_samples", type=int, default=0)
@@ -122,6 +153,8 @@ def main():
     t0 = time.perf_counter()
     out_dir = pathlib.Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    model_dtype = torch.float16 if args.fp16 else torch.bfloat16
+    use_grad_ckpt = not args.no_grad_ckpt
 
     train_rows = load_jsonl(pathlib.Path(args.train_jsonl))
     val_rows = load_jsonl(pathlib.Path(args.val_jsonl))
@@ -129,37 +162,59 @@ def main():
         train_rows = train_rows[: args.max_train_samples]
 
     print(
-        f"[Track B DPO+SFT] Init={args.sft_merged_model} | train={len(train_rows):,} "
+        f"[Track B DPO+SFT] Init={args.sft_merged_model} | mode={'full_ft' if args.full_ft else 'lora'} "
+        f"| dtype={'fp16' if args.fp16 else 'bf16'} | train={len(train_rows):,} "
         f"(clean={sum(r.get('is_clean', r['x']==r['y_chosen']) for r in train_rows):,}) | val={len(val_rows):,} "
-        f"| loss={args.loss_type} w={args.loss_weights} beta={args.beta} lr={args.lr}",
+        f"| loss={args.loss_type} w={args.loss_weights} beta={args.beta} lr={args.lr} "
+        f"| padding_side={args.padding_side} precompute_ref={args.precompute_ref_log_probs}",
         flush=True,
     )
 
     tokenizer = AutoTokenizer.from_pretrained(args.sft_merged_model, trust_remote_code=True)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    tokenizer.padding_side = "left"
+    tokenizer.padding_side = args.padding_side
+    print(
+        f"[Track B DPO+SFT] Tokens: bos={tokenizer.bos_token!r}({tokenizer.bos_token_id}) "
+        f"eos={tokenizer.eos_token!r}({tokenizer.eos_token_id}) "
+        f"pad={tokenizer.pad_token!r}({tokenizer.pad_token_id})",
+        flush=True,
+    )
 
     train_ds = format_dpo_dataset(train_rows, tokenizer)
     val_ds = format_dpo_dataset(val_rows[:800], tokenizer)
 
     model = AutoModelForCausalLM.from_pretrained(
         args.sft_merged_model,
-        torch_dtype=torch.bfloat16,
         device_map="auto",
         trust_remote_code=True,
+        **_dtype_kwarg(model_dtype),
     )
     model.config.use_cache = False
 
-    # Fresh LoRA over merged Track A: at step 0, adapter=0 so policy == ref == Track A SFT
-    peft_config = LoraConfig(
-        r=args.lora_r,
-        lora_alpha=args.lora_alpha,
-        lora_dropout=args.lora_dropout,
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-        bias="none",
-        task_type="CAUSAL_LM",
-    )
+    peft_config = None
+    ref_model = None
+    if args.full_ft:
+        if not args.precompute_ref_log_probs:
+            print("[Track B DPO+SFT] Loading frozen ref_model copy for full-FT DPO...", flush=True)
+            ref_model = AutoModelForCausalLM.from_pretrained(
+                args.sft_merged_model,
+                device_map="auto",
+                trust_remote_code=True,
+                **_dtype_kwarg(model_dtype),
+            )
+            ref_model.config.use_cache = False
+            ref_model.eval()
+    else:
+        # Fresh LoRA over merged Track A: at step 0, adapter=0 so policy == ref == Track A SFT
+        peft_config = LoraConfig(
+            r=args.lora_r,
+            lora_alpha=args.lora_alpha,
+            lora_dropout=args.lora_dropout,
+            target_modules=parse_lora_targets(args.lora_targets),
+            bias="none",
+            task_type="CAUSAL_LM",
+        )
 
     eff_bs = args.per_device_batch * args.grad_accum
     total_steps = max(1, math.ceil(len(train_ds) / eff_bs * args.epochs))
@@ -177,15 +232,16 @@ def main():
         warmup_steps=warmup_steps,
         weight_decay=0.01,
         max_grad_norm=1.0,
-        bf16=True,
+        bf16=not args.fp16,
+        fp16=args.fp16,
         optim=args.optim,
-        gradient_checkpointing=True,
-        gradient_checkpointing_kwargs={"use_reentrant": False},
+        gradient_checkpointing=use_grad_ckpt,
+        gradient_checkpointing_kwargs={"use_reentrant": False} if use_grad_ckpt else None,
         max_length=args.max_length,
         loss_type=args.loss_type,
         loss_weights=args.loss_weights,
         beta=args.beta,
-        precompute_ref_log_probs=False,
+        precompute_ref_log_probs=args.precompute_ref_log_probs,
         eval_strategy="steps",
         eval_steps=eval_steps,
         save_strategy="steps",
@@ -202,7 +258,7 @@ def main():
 
     trainer = LengthGroupedDPOTrainer(
         model=model,
-        ref_model=None,
+        ref_model=ref_model,
         args=dpo_config,
         train_dataset=train_ds,
         eval_dataset=val_ds,
@@ -213,14 +269,19 @@ def main():
     train_res = trainer.train()
     eval_res = trainer.evaluate()
 
-    adapter_dir = out_dir / "adapter"
-    trainer.save_model(str(adapter_dir))
-    tokenizer.save_pretrained(str(adapter_dir))
+    save_dir = out_dir / ("model" if args.full_ft else "adapter")
+    trainer.save_model(str(save_dir))
+    tokenizer.save_pretrained(str(save_dir))
 
     elapsed = time.perf_counter() - t0
     summary = {
         "track": "track_b_dpo_sft",
         "init_model": args.sft_merged_model,
+        "mode": "full_ft" if args.full_ft else "lora",
+        "dtype": "fp16" if args.fp16 else "bf16",
+        "lora_targets": None if args.full_ft else args.lora_targets,
+        "padding_side": args.padding_side,
+        "precompute_ref_log_probs": args.precompute_ref_log_probs,
         "loss_type": args.loss_type,
         "loss_weights": args.loss_weights,
         "beta": args.beta,
@@ -242,18 +303,23 @@ def main():
     )
 
     if args.merged_dir:
-        print(f"[Track B DPO+SFT] Merging adapter into {args.merged_dir}...", flush=True)
-        del trainer, model
-        torch.cuda.empty_cache()
-        base = AutoModelForCausalLM.from_pretrained(
-            args.sft_merged_model, torch_dtype=torch.bfloat16, device_map="cpu", trust_remote_code=True
-        )
-        merged = PeftModel.from_pretrained(base, str(adapter_dir)).merge_and_unload()
         m_path = pathlib.Path(args.merged_dir)
         m_path.mkdir(parents=True, exist_ok=True)
-        merged.save_pretrained(str(m_path), safe_serialization=True)
-        tokenizer.save_pretrained(str(m_path))
-        print(f"[Track B DPO+SFT] Merged model saved to {m_path}", flush=True)
+        if args.full_ft:
+            print(f"[Track B DPO+SFT] Saving full-FT model to {m_path}...", flush=True)
+            trainer.model.save_pretrained(str(m_path), safe_serialization=True)
+            tokenizer.save_pretrained(str(m_path))
+        else:
+            print(f"[Track B DPO+SFT] Merging adapter into {m_path}...", flush=True)
+            del trainer, model
+            torch.cuda.empty_cache()
+            base = AutoModelForCausalLM.from_pretrained(
+                args.sft_merged_model, device_map="cpu", trust_remote_code=True, **_dtype_kwarg(model_dtype)
+            )
+            merged = PeftModel.from_pretrained(base, str(save_dir)).merge_and_unload()
+            merged.save_pretrained(str(m_path), safe_serialization=True)
+            tokenizer.save_pretrained(str(m_path))
+        print(f"[Track B DPO+SFT] Saved runnable model to {m_path}", flush=True)
 
 
 if __name__ == "__main__":

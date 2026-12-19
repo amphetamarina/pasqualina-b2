@@ -86,6 +86,9 @@ def main():
     ap.add_argument("--include_cal", action="store_true", default=False)
     ap.add_argument("--max_model_len", type=int, default=1536)
     ap.add_argument("--gpu_memory_utilization", type=float, default=0.90)
+    ap.add_argument("--dtype", default="auto", help="vLLM dtype (auto, bfloat16, float16)")
+    ap.add_argument("--repetition_penalty", type=float, default=1.0, help="vLLM repetition penalty (e.g. 1.05 for LFM2.5 if looping)")
+    ap.add_argument("--stop_tokens", nargs="*", default=None, help="Optional extra stop token strings (e.g. <|im_end|>)")
     ap.add_argument("--n_latency_reqs", type=int, default=500)
     args = ap.parse_args()
 
@@ -94,17 +97,31 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     sys_prompt = ZERO_SHOT_SYSTEM_PROMPT if args.zero_shot else TRAINED_SYSTEM_PROMPT
-    print(f"[Eval] Loading {args.model} (tag={args.tag}, zero_shot={args.zero_shot})...", flush=True)
-    t_load0 = time.perf_counter()
-    llm = LLM(
-        model=args.model,
-        max_model_len=args.max_model_len,
-        gpu_memory_utilization=args.gpu_memory_utilization,
-        trust_remote_code=True,
+    print(
+        f"[Eval] Loading {args.model} (tag={args.tag}, zero_shot={args.zero_shot}, "
+        f"dtype={args.dtype}, rep_pen={args.repetition_penalty}, stop={args.stop_tokens})...",
+        flush=True,
     )
+    t_load0 = time.perf_counter()
+    llm_kwargs = {
+        "model": args.model,
+        "max_model_len": args.max_model_len,
+        "gpu_memory_utilization": args.gpu_memory_utilization,
+        "trust_remote_code": True,
+    }
+    if args.dtype != "auto":
+        llm_kwargs["dtype"] = args.dtype
+    llm = LLM(**llm_kwargs)
     load_sec = time.perf_counter() - t_load0
     tok = llm.get_tokenizer()
-    sp = SamplingParams(temperature=0.0, max_tokens=256)
+    sp_kwargs = {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "repetition_penalty": args.repetition_penalty,
+    }
+    if args.stop_tokens:
+        sp_kwargs["stop"] = args.stop_tokens
+    sp = SamplingParams(**sp_kwargs)
 
     suites = [
         "conll2014_test",

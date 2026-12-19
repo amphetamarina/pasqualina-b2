@@ -21,9 +21,11 @@ Outputs under data/processed/:
 """
 
 import json
+import os
 import pathlib
 import random
 import re
+import shutil
 import subprocess
 import unicodedata
 from collections import Counter
@@ -41,11 +43,18 @@ from pasqualina.filtering import build_ngram_index, is_contaminated
 from pasqualina.m2_utils import extract_pairs_from_bea_json, parse_m2_file
 from pasqualina.tokenization import normalize_lenient
 
-ROOT = pathlib.Path("/work/pasquialina-new")
+_default_root = pathlib.Path("/work/pasquialina-new")
+ROOT = pathlib.Path(os.environ.get("PASQ_ROOT", _default_root if _default_root.exists() else pathlib.Path(__file__).resolve().parents[1]))
 RAW = ROOT / "data/raw"
 OUT_EVAL = ROOT / "data/processed/eval"
 OUT_TRAIN = ROOT / "data/processed/train_pools"
-ERRANT_BIN = ROOT / ".venv/bin"
+_errant_on_path = shutil.which("errant_parallel")
+ERRANT_BIN = pathlib.Path(
+    os.environ.get(
+        "ERRANT_BIN",
+        str(pathlib.Path(_errant_on_path).parent) if _errant_on_path else str(ROOT / ".venv/bin"),
+    )
+)
 
 SEED = 42
 
@@ -628,10 +637,15 @@ def main():
     bw_train = []
     bw_cat_counts: Counter = Counter()
     doc_perturb_counts: Counter = Counter()
+    use_extended_calques = os.environ.get("PASQ_EXTENDED_CALQUES", "0") == "1"
+    if use_extended_calques:
+        print("  Using EXTENDED_BACKWARD_RULES for training pool backward calques")
     for row in train_ame_all:
         if doc_perturb_counts[row["doc_id"]] >= 3:
             continue
-        res = apply_backward_corruption(row["text"], rng, max_edits=2)
+        res = apply_backward_corruption(
+            row["text"], rng, max_edits=2, include_extended=use_extended_calques
+        )
         if res is None:
             continue
         corrupted, cats = res

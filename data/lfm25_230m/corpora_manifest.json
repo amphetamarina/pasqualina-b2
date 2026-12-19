@@ -1,0 +1,38 @@
+{
+  "eval": {
+    "conll2014_test": 1312,
+    "wi_dev": 4384,
+    "fce_pt_test": 358,
+    "fce_dev_val": 1651,
+    "pt_en_calque_test": 190,
+    "clean_ame_fpr_test": 1200,
+    "clean_ame_cal": 2000,
+    "pilot_200": 200
+  },
+  "train_pools": {
+    "wi_train_ame": 28870,
+    "fce_train_ame": 21964,
+    "clean_ame_seeds_train": 23697,
+    "backward_calque_train": 2233,
+    "backward_category_counts": {
+      "false_friends_adjectives": 190,
+      "word_order_adverbs": 191,
+      "prepositions": 797,
+      "false_friends_verbs": 19,
+      "articles_determiners": 433,
+      "agreement_quantifiers": 236,
+      "pragmatics_chat_directness": 9,
+      "register_email_slack": 7,
+      "mechanics_capitalization": 174,
+      "light_verb_collocations": 19,
+      "prepositional_verbs_gerunds": 14,
+      "comparatives_numbers_dates": 78,
+      "tech_domain_calques": 16,
+      "false_friends_people_places": 12,
+      "gerund_vs_infinitive": 3,
+      "deadline_time_calques": 9,
+      "tense_stative_age": 24,
+      "tense_duration_present_perfect": 2
+    }
+  }
+}
