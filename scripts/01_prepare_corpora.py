@@ -25,6 +25,7 @@ import os
 import pathlib
 import random
 import re
+import shutil
 import subprocess
 import unicodedata
 from collections import Counter
@@ -42,11 +43,18 @@ from pasqualina.filtering import build_ngram_index, is_contaminated
 from pasqualina.m2_utils import extract_pairs_from_bea_json, parse_m2_file
 from pasqualina.tokenization import normalize_lenient
 
-ROOT = pathlib.Path("/work/pasquialina-new")
+_default_root = pathlib.Path("/work/pasquialina-new")
+ROOT = pathlib.Path(os.environ.get("PASQ_ROOT", _default_root if _default_root.exists() else pathlib.Path(__file__).resolve().parents[1]))
 RAW = ROOT / "data/raw"
 OUT_EVAL = ROOT / "data/processed/eval"
 OUT_TRAIN = ROOT / "data/processed/train_pools"
-ERRANT_BIN = ROOT / ".venv/bin"
+_errant_on_path = shutil.which("errant_parallel")
+ERRANT_BIN = pathlib.Path(
+    os.environ.get(
+        "ERRANT_BIN",
+        str(pathlib.Path(_errant_on_path).parent) if _errant_on_path else str(ROOT / ".venv/bin"),
+    )
+)
 
 SEED = 42
 
