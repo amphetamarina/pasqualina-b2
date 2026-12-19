@@ -1,0 +1,21 @@
+{
+  "repository": "https://huggingface.co/marinarosa/pasqualina-b2-4b",
+  "verified_revision": "a9e598a97411fbbb278c469adfe71e7975fac348",
+  "original_weights_commit": "fe50feb191887e0d818618fcc2a2f9acf7e221fe",
+  "all_downloaded_file_hashes_match": true,
+  "generation_device": "NVIDIA L4",
+  "cases": [
+    {
+      "input": "I depend of the cache for this test.",
+      "output": "I depend on the cache for this test."
+    },
+    {
+      "input": "Can you make a question about the deploy?",
+      "output": "Can you ask a question about the deployment?"
+    },
+    {
+      "input": "The deployment completed successfully.",
+      "output": "The deployment completed successfully."
+    }
+  ]
+}

@@ -6,7 +6,7 @@ This repository contains the training code, evaluation code, measured results, a
 
 **Download the merged model:** [marinarosa/pasqualina-b2-4b on Hugging Face](https://huggingface.co/marinarosa/pasqualina-b2-4b)
 
-The Hugging Face repository contains the complete merged weights. You do not need to download or merge adapters yourself.
+The Hugging Face repository contains the complete merged weights. You do not need to download or merge adapters yourself. The published checkpoint passed a full tensor audit and a fresh-download GPU inference test. The verification records are in `reports/final/model_weight_verification.json` and `reports/final/model_publication_test.json`.
 
 ## What the model does
 
